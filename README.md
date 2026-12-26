@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Yojana Setu — Autonomous Public Benefit Agent
 
-## Getting Started
+> Built for **AI Agent Hackathon 2026** by Cosmicraft Labs (Open Innovation track)
 
-First, run the development server:
+**Live demo:** _add Vercel URL here_  
+**Problem:** Millions of eligible Indian citizens miss government welfare schemes because eligibility rules are scattered, portals are fragmented, and document requirements are unclear. Static lists and chatbots can describe schemes, but they do not reason over a citizen's profile, verify rules, and prepare an application plan.
+
+**Solution:** Yojana Setu is an autonomous tool-using AI agent. Give it a citizen profile. It plans its own steps, calls six tools over a curated scheme knowledge base, checks published eligibility rules deterministically, estimates documented benefits, builds a missing-document checklist, drafts official application steps, verifies sources, and streams the entire trajectory live in the UI.
+
+![Yojana Setu workspace](docs/ui.png)
+
+---
+
+## Why this is an AI agent, not a chatbot
+
+| Property | Implementation |
+| --- | --- |
+| Autonomous planning | Gemini 2.5 Flash chooses which tools to call and in what order, up to 4 model turns |
+| Real tool use | 6 typed tools executed server-side against structured scheme rules |
+| Multi-step execution | Discover → evaluate → estimate → checklist → draft → verify |
+| Context-aware decisions | Every rule check evaluates actual profile fields with pass / fail / unknown states |
+| Grounded output | Final natural-language verdict only uses facts returned by tools; no invented scheme rules |
+| Observable reasoning | NDJSON stream renders every tool call, arguments, and output in the Agent Console |
+| Graceful degradation | Falls back to a deterministic tool loop if Gemini is unavailable or rate-limited |
+
+### Tools
+
+| Tool | What it does |
+| --- | --- |
+| `search_schemes` | Filters the 12-scheme catalogue by keyword, domain, or level |
+| `evaluate_eligibility` | Runs deterministic rule predicates for selected schemes |
+| `estimate_benefit` | Returns documented benefits and indicative amounts |
+| `build_document_checklist` | Returns required documents plus profile-specific gaps |
+| `draft_application` | Returns the official step-by-step application process and portal URL |
+| `verify_sources` | Returns official source citations and a verification notice |
+
+### Architecture
+
+- **Frontend:** Next.js 16 App Router, React 19, Tailwind CSS v4, TypeScript (no heavy UI dependencies)
+- **Agent API:** `POST /api/agent` streams `application/x-ndjson` events (`status`, `plan`, `tool_start`, `tool_result`, `final`, `error`)
+- **Knowledge base:** `src/lib/schemes.ts` — 12 central schemes with structured rules, documents, application steps, and official URLs
+- **Deterministic engine:** `src/lib/rules.ts` — profile validation at the API boundary, rule evaluation, scoring, ranking, application-pack generation
+- **LLM loop:** `src/lib/gemini.ts` + `src/lib/agent.ts` — Gemini function calling over direct REST (no SDK dependency), with coverage and citation guards
+- **No database, no login, no paid third-party APIs.** Profile data stays in memory for the request.
+
+### Trust and safety
+
+- Rules are **curated reference rules** with official portal links, not legal advice.
+- The UI and generated application packs remind users to verify current criteria and deadlines on official portals.
+- Profile input is validated and clamped at the API boundary (`parseProfile`).
+- Eligibility checks are deterministic; the LLM cannot invent a scheme rule or benefit amount.
+
+---
+
+## Run locally
 
 ```bash
+npm install
+cp .env.example .env.local   # set GEMINI_API_KEY
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The default demo profile (**Ramesh, farmer in Bihar**) runs automatically on page load.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Environment variables:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | Description |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | No* | Enables Gemini function calling. Without it, the deterministic tool loop still runs. |
+| `GEMINI_MODEL` | No | Defaults to `gemini-2.5-flash` |
 
-## Learn More
+Verify build and end-to-end behaviour:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run build
+npm run start
+npm run check        # asserts health, 3 demo profiles, tools, citations, streamed trace
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Demo script (3 minutes)
 
-## Deploy on Vercel
+1. **0:00–0:25 — Problem.** Millions miss welfare schemes because eligibility, documents, and portals are fragmented. Existing tools list schemes; they do not act.
+2. **0:25–1:15 — Live autonomous run.** Page loads; Ramesh (farmer, Bihar, 2 acres, kutcha house) is evaluated automatically. Point to the Agent Console: live `search_schemes`, `evaluate_eligibility`, `build_document_checklist`, `verify_sources` calls with inspectable I/O.
+3. **1:15–1:50 — Results.** Show ranked matches (PM-KISAN, PMAY-G, Kisan Credit Card), 100% rule check breakdown, document checklist, and one-click **Download action pack**.
+4. **1:50–2:30 — Adaptivity.** Click **Sunita** (street vendor, UP, SC, girl child aged 7). Agent re-plans and surfaces PM SVANidhi, PM Ujjwala 2.0, Sukanya Samriddhi, Stand-Up India. Edit a field to show real-time rule recomputation.
+5. **2:30–3:00 — Trust + impact.** Show official portal citations, deterministic rule checks, cited-source guarantee, responsive civic-tech UI, and the honest verification disclaimer.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Hackathon rubric coverage
+
+| Criterion | Weight | How addressed |
+| --- | --- | --- |
+| Quiz | 10% | Separate opening round |
+| Idea, Development & Feasibility | 40% | Overlooked real-world problem; genuine autonomous tool loop; deterministic rules prevent hallucination; no paid infra |
+| UI/UX Design | 25% | Distinct civic-tech visual system, three-pane workspace, live streaming trace, interactive checklists, keyboard/ARIA support, responsive layout, reduced-motion support |
+| Deployment & Implementation | 15% | Public Next.js deployment, `/api/health`, `/api/schemes`, `/api/agent`, automated self-check |
+| Explanation & Presentation | 10% | Clear README, 3-minute script, transparent tool I/O, source citations |
+
+---
+
+## Limitations
+
+- Covers 12 central schemes with curated 2025–26 reference rules; state-specific schemes and live portal scraping are out of scope.
+- Income thresholds for SECC-linked schemes are screening proxies; final eligibility is decided by official portals.
+- No user accounts or persistent storage by design, so application packs are downloaded rather than submitted to government portals.
