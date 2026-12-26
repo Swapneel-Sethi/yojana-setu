@@ -114,27 +114,34 @@ export async function callGemini(
   };
   if (options.allowTools) body.tools = [{ functionDeclarations: TOOL_DECLARATIONS }];
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25_000);
-  try {
-    const res = await fetch(`${ENDPOINT}?key=${encodeURIComponent(key)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      const detail = (await res.text()).slice(0, 200);
-      throw new Error(`Gemini HTTP ${res.status}: ${detail}`);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25_000);
+    try {
+      const res = await fetch(`${ENDPOINT}?key=${encodeURIComponent(key)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+        cache: "no-store",
+      });
+      if (res.status === 429 && attempt < 2) {
+        await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+        continue;
+      }
+      if (!res.ok) {
+        const detail = (await res.text()).slice(0, 200);
+        throw new Error(`Gemini HTTP ${res.status}: ${detail}`);
+      }
+      const data = (await res.json()) as {
+        candidates?: { content?: { parts?: GeminiPart[] } }[];
+      };
+      const parts = data.candidates?.[0]?.content?.parts;
+      if (!parts?.length) throw new Error("Gemini returned no content");
+      return parts;
+    } finally {
+      clearTimeout(timeout);
     }
-    const data = (await res.json()) as {
-      candidates?: { content?: { parts?: GeminiPart[] } }[];
-    };
-    const parts = data.candidates?.[0]?.content?.parts;
-    if (!parts?.length) throw new Error("Gemini returned no content");
-    return parts;
-  } finally {
-    clearTimeout(timeout);
   }
+  throw new Error("Gemini unavailable after retries");
 }

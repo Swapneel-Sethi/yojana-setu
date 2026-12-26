@@ -2,7 +2,8 @@
 
 > Built for **AI Agent Hackathon 2026** by Cosmicraft Labs (Open Innovation track)
 
-**Live demo:** _add Vercel URL here_  
+**Live demo:** https://yojana-setu-ebon.vercel.app  
+**Source:** https://github.com/Swapneel-Sethi/yojana-setu  
 **Problem:** Millions of eligible Indian citizens miss government welfare schemes because eligibility rules are scattered, portals are fragmented, and document requirements are unclear. Static lists and chatbots can describe schemes, but they do not reason over a citizen's profile, verify rules, and prepare an application plan.
 
 **Solution:** Yojana Setu is an autonomous tool-using AI agent. Give it a citizen profile. It plans its own steps, calls six tools over a curated scheme knowledge base, checks published eligibility rules deterministically, estimates documented benefits, builds a missing-document checklist, drafts official application steps, verifies sources, and streams the entire trajectory live in the UI.
