@@ -8,7 +8,7 @@ const BASE_URL = process.env.DEMO_BASE_URL || 'https://yojana-setu-ebon.vercel.a
 const OUT_DIR = path.join(__dirname, '..', 'docs', 'recording');
 const SCENES = process.env.DEMO_SCENES
   ? process.env.DEMO_SCENES.split(',').map(Number)
-  : [18, 34, 34, 34, 26];
+  : [22, 23, 22, 25, 13];
 const REHEARSE = process.argv.includes('--rehearse');
 
 async function injectOverlays(page) {
@@ -39,7 +39,7 @@ async function showSubtitle(page, text) {
   }, text);
 }
 
-async function moveAndClick(page, selector, label, postDelay = 700) {
+async function moveAndClick(page, selector, label, postDelay = 650) {
   const el = page.locator(selector).first();
   const visible = await el.isVisible().catch(() => false);
   if (!visible) {
@@ -47,11 +47,11 @@ async function moveAndClick(page, selector, label, postDelay = 700) {
     return false;
   }
   await el.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(220);
   const box = await el.boundingBox();
   if (box) {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
-    await page.waitForTimeout(320);
+    await page.waitForTimeout(300);
   }
   await el.click();
   await page.waitForTimeout(postDelay);
@@ -66,12 +66,29 @@ async function ensureVisible(page, selector, label) {
 
 async function smoothScroll(page, top) {
   await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'smooth' }), top);
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1100);
 }
 
 async function waitAgentDone(page) {
-  await page.getByText('Action plan ready').first().waitFor({ timeout: 30000 });
-  await page.waitForTimeout(600);
+  await page.getByText('Action plan ready').first().waitFor({ timeout: 40000 });
+  await page.waitForTimeout(500);
+}
+
+async function typeSlowly(page, selector, text, label) {
+  const el = page.locator(selector).first();
+  await moveAndClick(page, selector, label, 200);
+  await el.fill('');
+  await el.pressSequentially(text, { delay: 45 });
+  await page.waitForTimeout(350);
+}
+
+function waitRemaining(sceneSeconds, spentMs) {
+  const ms = Math.max(0, sceneSeconds * 1000 - spentMs);
+  return pageWait(ms);
+}
+
+function pageWait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 (async () => {
@@ -85,20 +102,20 @@ async function waitAgentDone(page) {
   const page = await context.newPage();
 
   try {
-    await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${BASE_URL}/?norun`, { waitUntil: 'domcontentloaded' });
     await injectOverlays(page);
 
     if (REHEARSE) {
-      await page.getByText('Action plan ready').first().waitFor({ timeout: 30000 });
+      await moveAndClick(page, 'button:has-text("Ramesh, 42")', 'Ramesh demo', 300);
+      await waitAgentDone(page);
       const checks = [
-        ['section[aria-label="Applicant profile"]', 'Profile panel'],
-        ['section[aria-label="Agent execution console"]', 'Agent console'],
-        ['section[aria-label="Matched schemes and action plan"]', 'Results panel'],
-        ['button:has-text("Sunita, 34")', 'Sunita demo button'],
         ['summary:has-text("Inspect tool I/O")', 'Tool I/O details'],
         ['summary:has-text("Rule checks")', 'Rule checks details'],
         ['button:has-text("Download action pack")', 'Download pack button'],
         ['a:has-text("Official portal")', 'Official portal link'],
+        ['#p-income', 'Income field'],
+        ['button:has-text("Run autonomous agent")', 'Run button'],
+        ['button:has-text("Sunita, 34")', 'Sunita demo button'],
       ];
       let allOk = true;
       for (const [sel, label] of checks) {
@@ -110,37 +127,54 @@ async function waitAgentDone(page) {
       return;
     }
 
-    // Scene 1: problem + hero
-    await showSubtitle(page, 'Eligible citizens miss welfare schemes every day');
+    // Scene 1 — hero + problem framing
+    let t0 = Date.now();
+    await showSubtitle(page, 'The problem: eligible citizens miss welfare schemes');
     await page.mouse.move(640, 320, { steps: 10 });
-    await page.waitForTimeout(SCENES[0] * 1000 - 800);
+    await page.waitForTimeout(2200);
+    await page.mouse.move(980, 400, { steps: 10 });
+    await waitRemaining(SCENES[0], Date.now() - t0);
 
-    // Scene 2: live agent trajectory
+    // Scene 2 — user selects Ramesh, watches live agent tool calls
+    t0 = Date.now();
+    await showSubtitle(page, 'Step 1 - Select a profile; agent calls tools live');
+    await moveAndClick(page, 'button:has-text("Ramesh, 42")', 'Ramesh demo', 500);
     await waitAgentDone(page);
     await smoothScroll(page, 420);
-    await showSubtitle(page, 'Autonomous agent: discover, evaluate, verify');
-    await moveAndClick(page, 'summary:has-text("Inspect tool I/O")', 'Inspect tool I/O', 600);
-    await page.waitForTimeout(Math.max(0, SCENES[1] * 1000 - 3000));
+    await moveAndClick(page, 'summary:has-text("Inspect tool I/O")', 'Inspect tool I/O', 500);
+    await waitRemaining(SCENES[1], Date.now() - t0);
 
-    // Scene 3: grounded results + action pack
-    await smoothScroll(page, 900);
-    await showSubtitle(page, 'Ranked matches, rule checks, document checklist');
-    await moveAndClick(page, 'summary:has-text("Rule checks")', 'Rule checks', 500);
-    await moveAndClick(page, 'button:has-text("Download action pack")', 'Download action pack', 700);
-    await page.waitForTimeout(Math.max(0, SCENES[2] * 1000 - 4000));
+    // Scene 3 — user reviews results, checks a document, downloads pack
+    t0 = Date.now();
+    await showSubtitle(page, 'Step 2 - Rule checks, document list, action pack');
+    await smoothScroll(page, 920);
+    await moveAndClick(page, 'summary:has-text("Rule checks")', 'Rule checks', 400);
+    await moveAndClick(
+      page,
+      'section[aria-label="Matched schemes and action plan"] input[type="checkbox"]',
+      'First document checkbox',
+      350
+    );
+    await moveAndClick(page, 'button:has-text("Download action pack")', 'Download action pack', 600);
+    await waitRemaining(SCENES[2], Date.now() - t0);
 
-    // Scene 4: switch profile, agent re-plans
+    // Scene 4 — user edits income, re-runs, switches to Sunita
+    t0 = Date.now();
+    await showSubtitle(page, 'Step 3 - Edit profile or switch citizen; re-run');
     await smoothScroll(page, 0);
-    await showSubtitle(page, 'Switch citizen: agent re-plans autonomously');
-    await moveAndClick(page, 'button:has-text("Sunita, 34")', 'Sunita demo', 600);
+    await typeSlowly(page, '#p-income', '90000', 'Annual income field');
+    await moveAndClick(page, 'button:has-text("Run autonomous agent")', 'Run autonomous agent', 500);
+    await waitAgentDone(page);
+    await moveAndClick(page, 'button:has-text("Sunita, 34")', 'Sunita demo', 500);
     await waitAgentDone(page);
     await smoothScroll(page, 460);
-    await page.waitForTimeout(Math.max(0, SCENES[3] * 1000 - 4500));
+    await waitRemaining(SCENES[3], Date.now() - t0);
 
-    // Scene 5: verdict, citations, trust
-    await smoothScroll(page, 740);
-    await showSubtitle(page, 'Cited official sources. No sign-up. No invented rules.');
-    await page.waitForTimeout(Math.max(0, SCENES[4] * 1000 - 1800));
+    // Scene 5 — verdict, citations, trust
+    t0 = Date.now();
+    await showSubtitle(page, 'Step 4 - Cited sources, transparent verdict');
+    await smoothScroll(page, 760);
+    await page.waitForTimeout(Math.max(0, SCENES[4] * 1000 - 1500));
     await showSubtitle(page, '');
   } catch (err) {
     console.error('DEMO ERROR:', err.message);

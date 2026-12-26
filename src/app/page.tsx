@@ -71,7 +71,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (ranOnce.current) return;
+    if (ranOnce.current || new URLSearchParams(window.location.search).has("norun")) return;
     ranOnce.current = true;
     void run(DEMO_PROFILES[0].profile);
     return () => controllerRef.current?.abort();

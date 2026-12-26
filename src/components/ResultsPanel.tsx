@@ -152,14 +152,18 @@ function SchemeCard({
 }
 
 export default function ResultsPanel({ result, running }: Props) {
-  const [checked, setChecked] = useState<Set<string>>(new Set());
-  const toggle = (key: string) =>
-    setChecked((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+  const runKey = result ? `${result.profile.name}:${result.elapsedMs}` : "";
+  const [docState, setDocState] = useState<{ key: string; items: Set<string> }>({
+    key: "",
+    items: new Set(),
+  });
+  const checked = docState.key === runKey ? docState.items : new Set<string>();
+  const toggle = (key: string) => {
+    const next = new Set(checked);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setDocState({ key: runKey, items: next });
+  };
 
   const matches = result?.matches ?? [];
   const good = matches.filter((m) => m.status !== "not-eligible");

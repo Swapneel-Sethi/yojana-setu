@@ -82,7 +82,9 @@ npm run check        # asserts health, 3 demo profiles, tools, citations, stream
 
 ## Demo video
 
-[Watch the 1:41 narrated demo](docs/demo.mp4). To regenerate: run `powershell -File scripts\narration.ps1`, then `DEMO_SCENES=<scenes> node scripts/demo-record.cjs`, and mux `docs/recording/narration.wav` with `docs/recording/demo-raw.webm` via ffmpeg.
+[Watch the 1:47 narrated step-by-step demo](docs/demo.mp4). It walks through selecting a citizen, watching live tool calls, inspecting rule checks, ticking documents, downloading an action pack, editing a profile, and switching citizens. Voice: British male neural narration with calm JARVIS-inspired cadence and subtle comms EQ.
+
+To regenerate: `pip install edge-tts`, `python scripts/narration.py`, `DEMO_SCENES=<scenes> node scripts/demo-record.cjs`, then mux `docs/recording/narration.wav` with `docs/recording/demo-raw.webm` via ffmpeg.
 
 ## Demo script (3 minutes)
 
