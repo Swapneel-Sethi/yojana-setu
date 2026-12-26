@@ -532,7 +532,7 @@ export const SCHEMES: Scheme[] = [
     level: "State",
     state: "Bihar",
     domain: "Girl child education",
-    benefit: "₹3,000 for a bicycle (girls in Class 9, government schools)",
+    benefit: "₹3,000 for a bicycle (girls in Class 9, government or aided schools, 75% attendance)",
     benefitAmountInr: 3000,
     description:
       "Bicycle assistance for eligible girls studying in Class 9 in government schools in Bihar, delivered through MedhaSoft / school verification.",
@@ -562,10 +562,10 @@ export const SCHEMES: Scheme[] = [
       {
         id: "bihar-cycle-school",
         field: "schoolType",
-        op: "eq",
-        value: "government",
-        label: "Government school",
-        reason: "Covers girls in government schools as per current notification.",
+        op: "in",
+        value: ["government", "aided"],
+        label: "Government or aided school",
+        reason: "Covers girls enrolled in Class 9 in government or government-aided schools (75% attendance).",
         question: "Is your daughter's school government, government-aided, or private?",
       },
     ],
@@ -578,7 +578,7 @@ export const SCHEMES: Scheme[] = [
     level: "State",
     state: "Bihar",
     domain: "Girl child education",
-    benefit: "Clothing / uniform assistance for eligible schoolgirls (Classes 1–12 as notified)",
+    benefit: "Clothing / uniform assistance for eligible schoolgirls (Classes 1–12; ₹1,500/year in Classes 9–12 as notified)",
     description:
       "Clothing assistance for eligible schoolgirls in Bihar, disbursed through MedhaSoft registration and school verification.",
     officialUrl: "https://medhasoft.bihar.gov.in/",
