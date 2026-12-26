@@ -80,6 +80,10 @@ npm run check        # asserts health, 3 demo profiles, tools, citations, stream
 
 ---
 
+## Demo video
+
+[Watch the 1:41 narrated demo](docs/demo.mp4). To regenerate: run `powershell -File scripts\narration.ps1`, then `DEMO_SCENES=<scenes> node scripts/demo-record.cjs`, and mux `docs/recording/narration.wav` with `docs/recording/demo-raw.webm` via ffmpeg.
+
 ## Demo script (3 minutes)
 
 1. **0:00–0:25 — Problem.** Millions miss welfare schemes because eligibility, documents, and portals are fragmented. Existing tools list schemes; they do not act.
