@@ -1,4 +1,4 @@
-import { hasGeminiKey } from "@/lib/gemini";
+import { hasLlmKey } from "@/lib/llm";
 import { SCHEMES } from "@/lib/schemes";
 
 export async function GET() {
@@ -6,7 +6,8 @@ export async function GET() {
     status: "ok",
     service: "Yojana Setu",
     schemesIndexed: SCHEMES.length,
-    llmConfigured: hasGeminiKey(),
+    llmProvider: "xKiro",
+    llmConfigured: hasLlmKey(),
     timestamp: new Date().toISOString(),
   });
 }

@@ -30,7 +30,11 @@ async function injectOverlays(page) {
   });
 }
 
+const sceneTimes = [];
+const startedAt = Date.now();
+
 async function showSubtitle(page, text) {
+  if (text) sceneTimes.push(Date.now() - startedAt);
   await page.evaluate((t) => {
     const bar = document.getElementById('demo-subtitle');
     if (!bar) return;
@@ -187,6 +191,7 @@ function pageWait(ms) {
       const dest = path.join(OUT_DIR, 'demo-raw.webm');
       fs.copyFileSync(src, dest);
       console.log('Video saved:', dest);
+      fs.writeFileSync(path.join(OUT_DIR, 'scene-times.json'), JSON.stringify(sceneTimes));
     }
     await browser.close();
   }

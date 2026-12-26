@@ -1,5 +1,4 @@
 import json
-import math
 import subprocess
 import sys
 from pathlib import Path
@@ -44,28 +43,21 @@ for idx, text in enumerate(LINES):
          str(clean), "-loglevel", "error"])
     segments.append(clean)
 
-concat = OUT / "concat.txt"
-entries = []
-for idx, seg in enumerate(segments):
-    entries.append(f"file '{seg.as_posix()}'")
-    if idx < len(segments) - 1:
-        gap = OUT / f"gap-{idx}.wav"
-        run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=22050:cl=mono",
-             "-t", "1.4", str(gap), "-loglevel", "error"])
-        entries.append(f"file '{gap.as_posix()}'")
-concat.write_text("\n".join(entries) + "\n", encoding="ascii")
+scene_times = json.loads((OUT / "scene-times.json").read_text())
+video_dur = duration(OUT / "demo-raw.webm")
+inputs = []
+filters = []
+for idx, (seg, ms) in enumerate(zip(segments, scene_times)):
+    inputs += ["-i", str(seg)]
+    filters.append(f"[{idx}:a]adelay={int(ms)}:all=1,apad[a{idx}]")
+mix = "".join(f"[a{i}]" for i in range(len(segments)))
+filters.append(
+    f"{mix}amix=inputs={len(segments)}:duration=longest:dropout_transition=0,"
+    f"apad,atrim=0:{video_dur:.3f}[out]"
+)
 
 narration = OUT / "narration.wav"
-run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat),
-     "-ac", "1", "-ar", "22050", str(narration), "-loglevel", "error"])
-
-# Scene starts align with each narration segment start; add 1s tail.
-starts = [0.0]
-cursor = 0.0
-for d in (duration(s) for s in segments):
-    cursor += d + 1.4
-    starts.append(cursor)
-scenes = [math.ceil(starts[i + 1] - starts[i]) + 1 for i in range(len(segments))]
-
-print("SCENES=" + ",".join(str(s) for s in scenes))
-print(f"NARRATION_SECONDS={duration(narration):.2f}")
+run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(filters),
+     "-map", "[out]", "-ac", "1", "-ar", "22050", str(narration), "-loglevel", "error"])
+print(f"SCENES={','.join(str(t) for t in scene_times)}")
+print(f"VIDEO_SECONDS={video_dur:.2f}")

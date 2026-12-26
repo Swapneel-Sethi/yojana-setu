@@ -16,13 +16,13 @@
 
 | Property | Implementation |
 | --- | --- |
-| Autonomous planning | Gemini 2.5 Flash chooses which tools to call and in what order, up to 4 model turns |
+| Autonomous planning | xKiro (`cohere/command-a-plus`) chooses which tools to call and in what order, up to 4 model turns |
 | Real tool use | 6 typed tools executed server-side against structured scheme rules |
 | Multi-step execution | Discover → evaluate → estimate → checklist → draft → verify |
 | Context-aware decisions | Every rule check evaluates actual profile fields with pass / fail / unknown states |
 | Grounded output | Final natural-language verdict only uses facts returned by tools; no invented scheme rules |
 | Observable reasoning | NDJSON stream renders every tool call, arguments, and output in the Agent Console |
-| Graceful degradation | Falls back to a deterministic tool loop if Gemini is unavailable or rate-limited |
+| Graceful degradation | Model fallback chain + deterministic tool loop if the provider is unavailable |
 
 ### Tools
 
@@ -41,7 +41,7 @@
 - **Agent API:** `POST /api/agent` streams `application/x-ndjson` events (`status`, `plan`, `tool_start`, `tool_result`, `final`, `error`)
 - **Knowledge base:** `src/lib/schemes.ts` — 12 central schemes with structured rules, documents, application steps, and official URLs
 - **Deterministic engine:** `src/lib/rules.ts` — profile validation at the API boundary, rule evaluation, scoring, ranking, application-pack generation
-- **LLM loop:** `src/lib/gemini.ts` + `src/lib/agent.ts` — Gemini function calling over direct REST (no SDK dependency), with coverage and citation guards
+- **LLM loop:** `src/lib/llm.ts` + `src/lib/agent.ts` — xKiro OpenAI-compatible function calling over direct REST (no SDK dependency), with model fallback, coverage and citation guards
 - **No database, no login, no paid third-party APIs.** Profile data stays in memory for the request.
 
 ### Trust and safety
@@ -57,7 +57,7 @@
 
 ```bash
 npm install
-cp .env.example .env.local   # set GEMINI_API_KEY
+cp .env.example .env.local   # set XKIRO_API_KEY
 npm run dev
 ```
 
@@ -67,8 +67,9 @@ Environment variables:
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | No* | Enables Gemini function calling. Without it, the deterministic tool loop still runs. |
-| `GEMINI_MODEL` | No | Defaults to `gemini-2.5-flash` |
+| `XKIRO_API_KEY` | No* | Enables xKiro LLM tool calling. Without it, the deterministic tool loop still runs. |
+| `XKIRO_BASE_URL` | No | Defaults to `https://xkiro.com/v1` |
+| `XKIRO_MODEL` | No | Defaults to `cohere/command-a-plus` |
 
 Verify build and end-to-end behaviour:
 
@@ -82,9 +83,9 @@ npm run check        # asserts health, 3 demo profiles, tools, citations, stream
 
 ## Demo video
 
-[Watch the 1:47 narrated step-by-step demo](docs/demo.mp4). It walks through selecting a citizen, watching live tool calls, inspecting rule checks, ticking documents, downloading an action pack, editing a profile, and switching citizens. Voice: British male neural narration with calm JARVIS-inspired cadence and subtle comms EQ.
+[Watch the 2:13 narrated step-by-step demo](docs/demo.mp4). It walks through selecting a citizen, watching live tool calls, inspecting rule checks, ticking documents, downloading an action pack, editing a profile, and switching citizens. Voice: British male neural narration with calm JARVIS-inspired cadence and subtle comms EQ.
 
-To regenerate: `pip install edge-tts`, `python scripts/narration.py`, `DEMO_SCENES=<scenes> node scripts/demo-record.cjs`, then mux `docs/recording/narration.wav` with `docs/recording/demo-raw.webm` via ffmpeg.
+To regenerate: `pip install edge-tts`, `DEMO_SCENES=<scenes> node scripts/demo-record.cjs`, `python scripts/narration.py` (aligns narration to measured scene timestamps), then mux `docs/recording/narration.wav` with `docs/recording/demo-raw.webm` via ffmpeg.
 
 ## Demo script (3 minutes)
 

@@ -1,4 +1,4 @@
-import { callGemini, hasGeminiKey, type GeminiContent, type GeminiPart } from "./gemini";
+import { callLlm, hasLlmKey, sanitizeArgs, SYSTEM_INSTRUCTION, type LlmMessage } from "./llm";
 import { evaluateAll, evaluateScheme } from "./rules";
 import { SCHEME_BY_ID, SCHEMES } from "./schemes";
 import type { AgentResponse, EligibilityResult, Profile, TraceEvent } from "./types";
@@ -33,7 +33,7 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
   const toolsUsed: string[] = [];
   const evaluated = new Map<string, EligibilityResult>();
   const citations = new Map<string, { schemeName: string; url: string; label: string }>();
-  let provider = hasGeminiKey() ? "Gemini 2.5 Flash + deterministic rules" : "Deterministic rules (offline mode)";
+  let provider = hasLlmKey() ? "xKiro + deterministic rules" : "Deterministic rules (offline mode)";
 
   const event = (type: TraceEvent["type"], label: string, detail: string, extra: Partial<TraceEvent> = {}) => {
     emit({ type, step: ++step, label, detail, elapsedMs: Date.now() - started, ...extra });
@@ -141,80 +141,71 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
   let summary = "";
   let nextSteps: string[] = [];
 
-  if (hasGeminiKey()) {
-    const contents: GeminiContent[] = [
+  if (hasLlmKey()) {
+    const messages: LlmMessage[] = [
+      { role: "system", content: SYSTEM_INSTRUCTION },
       {
         role: "user",
-        parts: [
-          {
-            text: `Applicant profile (JSON): ${JSON.stringify(profile)}\n\nChoose relevant schemes using search_schemes, then evaluate and prepare an action plan. Only use tool-returned facts.`,
-          },
-        ],
+        content: `Applicant profile (JSON): ${JSON.stringify(profile)}\n\nChoose relevant schemes using search_schemes, then evaluate and prepare an action plan. Only use tool-returned facts.`,
       },
     ];
 
     try {
       for (let turn = 0; turn < 4; turn++) {
-        const parts = await callGemini(contents, { allowTools: true });
-        contents.push({ role: "model", parts });
-        const calls = parts.filter((p) => p.functionCall);
+        if (Date.now() - started > 32_000) break;
+        const message = await callLlm(messages, { allowTools: true });
+        messages.push(message);
+        const calls = message.tool_calls ?? [];
         if (!calls.length) break;
 
-        const responses: GeminiPart[] = [];
-        for (const part of calls) {
-          const call = part.functionCall!;
-          const args = call.args && typeof call.args === "object" ? call.args : {};
-          const result = await executeTool(call.name, args);
-          responses.push({
-            functionResponse: {
-              name: call.name,
-              response: result,
-              ...(call.id ? { id: call.id } : {}),
-            },
+        for (const call of calls) {
+          const args = sanitizeArgs(call.function.arguments);
+          const result = await executeTool(call.function.name, args);
+          messages.push({
+            role: "tool",
+            tool_call_id: call.id,
+            content: JSON.stringify(result),
           });
         }
-        contents.push({ role: "user", parts: responses });
-        if (calls.some((c) => c.functionCall?.name === "verify_sources")) break;
+        if (calls.some((c) => c.function.name === "verify_sources")) break;
       }
 
       event("status", "Reasoning complete", "Synthesising cited action plan.");
       const matchedIds = Array.from(evaluated.keys());
-      const finalParts = await callGemini(
+      if (Date.now() - started > 42_000) throw new Error("LLM deadline reached; using deterministic summary");
+      const finalMessage = await callLlm(
         [
-          ...contents,
+          ...messages,
           {
             role: "user",
-            parts: [
-              {
-                text: `Produce the final response as JSON with keys "summary" (2 sentences max) and "nextSteps" (array of 3 short strings). Use only facts from tool results for scheme IDs ${JSON.stringify(matchedIds)}. Mention that rules must be verified on official portals.`,
-              },
-            ],
+            content: `Produce the final response as JSON with keys "summary" (2 sentences max) and "nextSteps" (array of 3 short strings). Use only facts from tool results for scheme IDs ${JSON.stringify(matchedIds)}. Mention that rules must be verified on official portals.`,
           },
         ],
         { allowTools: false, jsonMode: true }
       );
-      const rawText = finalParts
-        .map((p) => p.text ?? "")
-        .join("")
+      const rawText = (finalMessage.content ?? "")
         .replace(/^```(?:json)?\s*/i, "")
         .replace(/\s*```$/, "")
         .trim();
-      const jsonText = rawText.match(/\{[\s\S]*\}/)?.[0] ?? rawText;
-      const parsed = JSON.parse(jsonText) as {
-        summary?: unknown;
-        nextSteps?: unknown;
-      };
-      if (typeof parsed.summary === "string") summary = parsed.summary.trim();
-      if (Array.isArray(parsed.nextSteps)) {
-        nextSteps = parsed.nextSteps.filter((s): s is string => typeof s === "string").slice(0, 4);
+      try {
+        const parsed = JSON.parse(rawText.match(/\{[\s\S]*\}/)?.[0] ?? rawText) as {
+          summary?: unknown;
+          nextSteps?: unknown;
+        };
+        if (typeof parsed.summary === "string") summary = parsed.summary.trim();
+        if (Array.isArray(parsed.nextSteps)) {
+          nextSteps = parsed.nextSteps.filter((s): s is string => typeof s === "string").slice(0, 4);
+        }
+      } catch {
+        event("status", "Summary fallback", "Using deterministic summary from tool results.");
       }
     } catch (err) {
-      provider = "Deterministic rules (Gemini fallback)";
-      event("status", "Gemini unavailable", "Continuing with deterministic tool loop.");
-      console.error("Gemini agent error:", err instanceof Error ? err.message : err);
+      provider = "Deterministic rules (xKiro fallback)";
+      event("status", "xKiro unavailable", "Continuing with deterministic tool loop.");
+      console.error("xKiro agent error:", err instanceof Error ? err.message : err);
     }
   } else {
-    event("status", "Offline mode", "No GEMINI_API_KEY; running deterministic tool loop.");
+    event("status", "Offline mode", "No XKIRO_API_KEY; running deterministic tool loop.");
   }
 
   if (toolsUsed.length === 0) {
