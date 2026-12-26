@@ -10,6 +10,10 @@
 
 ![Yojana Setu workspace](docs/ui.png)
 
+## Design system
+
+The UI is rebuilt end to end on the **cohere.com** `DESIGN.md` template from [OpenDesignMD](https://opendesignmd.com/designs/cohere.com/) (MIT licensed; full spec stored at `docs/DESIGN.md`): white editorial canvas, deep green-black (`#003c33`) feature bands, near-black (`#17171c`) agent-console card, soft-stone (`#eeece7`) product surfaces, Space Grotesk display type with Inter UI text and IBM Plex Mono technical labels, pill CTAs, hairline rules, thin-line geometric icons, and rule-separated research tables.
+
 ---
 
 ## Why this is an AI agent, not a chatbot
@@ -83,7 +87,7 @@ npm run check        # asserts health, 3 demo profiles, tools, citations, stream
 
 ## Demo video
 
-[Watch the 2:13 narrated step-by-step demo](docs/demo.mp4). It walks through selecting a citizen, watching live tool calls, inspecting rule checks, ticking documents, downloading an action pack, editing a profile, and switching citizens. Voice: British male neural narration with calm JARVIS-inspired cadence and subtle comms EQ.
+[Watch the 2:11 narrated step-by-step demo](docs/demo.mp4). It walks through selecting a citizen, watching live tool calls, inspecting rule checks, ticking documents, downloading an action pack, editing a profile, and switching citizens. Voice: British male neural narration with calm JARVIS-inspired cadence and subtle comms EQ.
 
 To regenerate: `pip install edge-tts`, `DEMO_SCENES=<scenes> node scripts/demo-record.cjs`, `python scripts/narration.py` (aligns narration to measured scene timestamps), then mux `docs/recording/narration.wav` with `docs/recording/demo-raw.webm` via ffmpeg.
 
@@ -103,7 +107,7 @@ To regenerate: `pip install edge-tts`, `DEMO_SCENES=<scenes> node scripts/demo-r
 | --- | --- | --- |
 | Quiz | 10% | Separate opening round |
 | Idea, Development & Feasibility | 40% | Overlooked real-world problem; genuine autonomous tool loop; deterministic rules prevent hallucination; no paid infra |
-| UI/UX Design | 25% | Distinct civic-tech visual system, three-pane workspace, live streaming trace, interactive checklists, keyboard/ARIA support, responsive layout, reduced-motion support |
+| UI/UX Design | 25% | Cohere enterprise design system, monumental editorial hero, dark agent-console card, soft-stone product surfaces, live streaming trace, taxonomy filters, rule-separated scheme index, keyboard/ARIA support, responsive layout, reduced-motion support |
 | Deployment & Implementation | 15% | Public Next.js deployment, `/api/health`, `/api/schemes`, `/api/agent`, automated self-check |
 | Explanation & Presentation | 10% | Clear README, 3-minute script, transparent tool I/O, source citations |
 

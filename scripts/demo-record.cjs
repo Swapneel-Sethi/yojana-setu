@@ -162,13 +162,14 @@ function pageWait(ms) {
     await moveAndClick(page, 'button:has-text("Download action pack")', 'Download action pack', 600);
     await waitRemaining(SCENES[2], Date.now() - t0);
 
-    // Scene 4 — user edits income, re-runs, switches to Sunita
+    // Scene 4 — user edits income, re-runs, then switches to Sunita
     t0 = Date.now();
-    await showSubtitle(page, 'Step 3 - Edit profile or switch citizen; re-run');
+    await showSubtitle(page, 'Step 3 - Edit income and re-run the agent');
     await smoothScroll(page, 0);
     await typeSlowly(page, '#p-income', '90000', 'Annual income field');
     await moveAndClick(page, 'button:has-text("Run autonomous agent")', 'Run autonomous agent', 500);
     await waitAgentDone(page);
+    await showSubtitle(page, 'Step 4 - Switch citizen; agent plans afresh');
     await moveAndClick(page, 'button:has-text("Sunita, 34")', 'Sunita demo', 500);
     await waitAgentDone(page);
     await smoothScroll(page, 460);
@@ -176,7 +177,7 @@ function pageWait(ms) {
 
     // Scene 5 — verdict, citations, trust
     t0 = Date.now();
-    await showSubtitle(page, 'Step 4 - Cited sources, transparent verdict');
+    await showSubtitle(page, 'Step 5 - Cited sources, transparent verdict');
     await smoothScroll(page, 760);
     await page.waitForTimeout(Math.max(0, SCENES[4] * 1000 - 1500));
     await showSubtitle(page, '');

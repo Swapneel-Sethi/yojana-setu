@@ -15,6 +15,42 @@ interface StreamMessage {
   error?: string;
 }
 
+const DOMAINS = ["All", "Farmer", "Health", "Housing", "Education", "Business", "Women"];
+
+function matchesDomain(domain: string, scheme: (typeof SCHEMES)[number]) {
+  if (domain === "All") return true;
+  const hay = `${scheme.name} ${scheme.domain} ${scheme.description} ${scheme.tags.join(" ")}`.toLowerCase();
+  return hay.includes(domain.toLowerCase());
+}
+
+function CapabilityIcon({ variant }: { variant: number }) {
+  if (variant === 0) {
+    return (
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden>
+        <rect x="5" y="5" width="30" height="30" rx="2" />
+        <path d="M12 15h16M12 21h10M12 27h13" />
+        <circle cx="30" cy="21" r="2" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (variant === 1) {
+    return (
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden>
+        <circle cx="20" cy="20" r="14" />
+        <path d="M20 6v28M6 20h28" />
+        <rect x="16" y="16" width="8" height="8" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden>
+      <path d="M8 32V8h24v24H8Z" />
+      <path d="M14 24l4-5 4 3 5-8" />
+      <circle cx="27" cy="14" r="1.5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export default function Home() {
   const [profile, setProfile] = useState<Profile>(DEMO_PROFILES[0].profile);
   const [activeDemo, setActiveDemo] = useState<string | null>(DEMO_PROFILES[0].id);
@@ -22,6 +58,7 @@ export default function Home() {
   const [result, setResult] = useState<AgentResponse | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [domain, setDomain] = useState("All");
   const controllerRef = useRef<AbortController | null>(null);
   const ranOnce = useRef(false);
 
@@ -90,85 +127,193 @@ export default function Home() {
     setActiveDemo(null);
   };
 
+  const catalogue = SCHEMES.filter((s) => matchesDomain(domain, s));
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="bg-[#151C31] text-white grid-paper border-b-4 border-[#E8792B]">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8792B] text-[#151C31] font-mono font-black text-sm shadow-lg">
-                YS
-              </div>
-              <div>
-                <div className="text-lg font-bold tracking-tight leading-none">Yojana Setu</div>
-                <div className="text-[11px] text-white/65 mt-1">Autonomous public benefit agent</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 sm:gap-3">
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium text-white/90">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#E8792B]" />
-                AI Agent Hackathon 2026
-              </span>
-              <a
-                href="https://github.com/Swapneel-Sethi/yojana-setu"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10 transition-colors"
-              >
-                GitHub ↗
-              </a>
-            </div>
-          </div>
+    <div className="min-h-screen bg-canvas text-ink">
+      <div className="bg-cohere-black text-white min-h-9 py-2 flex items-center justify-center px-4">
+        <p className="micro text-white/75 text-center">
+          AI Agent Hackathon 2026 · Cosmicraft Labs — Open Innovation
+          <span className="hidden sm:inline">
+            {" · "}
+            <a href="https://unstop.com/hackathons/ai-agent-hackathon-2026-cosmicraft-labs-1852831" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 text-white">
+              Event details
+            </a>
+          </span>
+        </p>
+      </div>
 
-          <div className="mt-7 mb-6 max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[11px] font-semibold text-[#ffd2b0] mb-3">
-              OPEN INNOVATION · REAL TOOL USE · CITED RULES
-            </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.12]">
-              Stop guessing which government schemes you qualify for.
-            </h1>
-            <p className="text-sm sm:text-base text-white/75 mt-3 leading-relaxed max-w-2xl">
-              Yojana Setu is an autonomous AI agent. It reads a citizen profile, discovers welfare schemes,
-              checks published eligibility rules, estimates benefits, gathers documents, drafts the official
-              application plan, and cites every source.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pb-5">
-            {[
-              { value: String(SCHEMES.length), label: "Schemes indexed" },
-              { value: "6", label: "Agent tools" },
-              { value: "100%", label: "Rules cited" },
-              { value: "0", label: "Sign-up needed" },
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-xl border border-white/15 bg-white/[0.07] px-3.5 py-2.5">
-                <div className="font-mono text-xl font-bold text-[#ffd2b0]">{stat.value}</div>
-                <div className="text-[11px] text-white/65 mt-0.5">{stat.label}</div>
-              </div>
-            ))}
+      <header className="border-b border-hairline bg-canvas">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-10 h-16 flex items-center justify-between gap-6">
+          <a href="#" className="flex items-center gap-2.5 shrink-0" aria-label="Yojana Setu home">
+            <span className="h-7 w-7 border border-primary flex items-center justify-center font-mono text-[11px] text-primary">YS</span>
+            <span className="brand-wordmark">Yojana Setu</span>
+          </a>
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-8 text-sm text-body-muted">
+            <a href="#workspace" className="hover:text-ink">Workspace</a>
+            <a href="#method" className="hover:text-ink">How it works</a>
+            <a href="#catalogue" className="hover:text-ink">Scheme index</a>
+          </nav>
+          <div className="flex items-center gap-3 shrink-0">
+            <a href="https://github.com/Swapneel-Sethi/yojana-setu" target="_blank" rel="noopener noreferrer" className="btn-pill-outline hide-mobile">
+              GitHub ↗
+            </a>
+            <a href="#workspace" className="btn-primary btn-primary-compact hide-mobile">Launch agent</a>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)_390px] gap-4 items-start">
-          <ProfilePanel
-            profile={profile}
-            activeDemo={activeDemo}
-            running={running}
-            onChange={changeProfile}
-            onSelectDemo={selectDemo}
-            onRun={() => void run(profile)}
-          />
-          <AgentConsole trace={trace} running={running} result={result} error={error} />
-          <ResultsPanel result={result} running={running} />
-        </div>
+      <main>
+        <section className="mx-auto max-w-[1440px] px-6 sm:px-10 pt-20 pb-16 sm:pt-28 sm:pb-24">
+          <div className="max-w-4xl">
+            <p className="mono-label text-slate mb-7">Autonomous public benefit agent</p>
+            <h1 className="display-hero text-primary">
+              Welfare benefits, decoded and acted upon.
+            </h1>
+            <p className="body-large text-body-muted mt-8 max-w-2xl leading-relaxed">
+              Millions qualify for government schemes and never receive them. Yojana Setu reads a citizen profile,
+              evaluates published eligibility rules, gathers documents, drafts the application path, and cites every official source.
+            </p>
+            <div className="flex flex-wrap items-center gap-6 mt-10">
+              <a href="#workspace" className="btn-primary">Open the workspace</a>
+              <a href="#method" className="text-link">How the agent reasons</a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-0 border-t border-hairline mt-20">
+            {[
+              { value: String(SCHEMES.length), label: "Schemes indexed" },
+              { value: "6", label: "Agent tools" },
+              { value: "100%", label: "Rules cited" },
+              { value: "0", label: "Sign-up required" },
+            ].map((stat, i) => (
+              <div key={stat.label} className={`py-7 ${i > 0 ? "border-l border-hairline pl-6 sm:pl-10" : ""}`}>
+                <div className="stat-value">{stat.value}</div>
+                <div className="mono-label text-[11px] text-slate mt-2">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="workspace" className="mx-auto max-w-[1440px] px-6 sm:px-10 pb-24 scroll-mt-20">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="mono-label text-slate">Live product surface</p>
+              <h2 className="section-heading mt-2">From profile to application pack.</h2>
+            </div>
+            <p className="text-sm text-body-muted max-w-md">
+              Select a reference citizen, inspect every tool call, then edit the profile and re-run.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-[350px_minmax(0,1fr)_440px] gap-6 items-start">
+            <ProfilePanel
+              profile={profile}
+              activeDemo={activeDemo}
+              running={running}
+              onChange={changeProfile}
+              onSelectDemo={selectDemo}
+              onRun={() => void run(profile)}
+            />
+            <AgentConsole trace={trace} running={running} result={result} error={error} />
+            <ResultsPanel result={result} running={running} />
+          </div>
+        </section>
+
+        <section id="method" className="mx-auto max-w-[1440px] px-6 sm:px-10 pb-24 scroll-mt-20">
+          <div className="dark-feature-band">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div className="max-w-2xl">
+                <p className="mono-label text-coral-soft mb-5">Method / 06 tools</p>
+                <h2 className="section-heading text-white">An agent, not another chat box.</h2>
+                <p className="body-large text-white/75 mt-5 leading-relaxed">
+                  Every recommendation is produced by a tool call against versioned scheme rules. The model plans the sequence;
+                  deterministic code performs the eligibility decision.
+                </p>
+              </div>
+              <a href="#catalogue" className="text-link-light">Inspect the scheme index ↗</a>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mt-14">
+              {[
+                {
+                  label: "01 / Discovery",
+                  title: "Searches before it speaks.",
+                  body: "Plans its own tool sequence: discovers relevant central schemes, evaluates rule predicates, estimates documented benefits, and checks for missing documents.",
+                },
+                {
+                  label: "02 / Determinism",
+                  title: "Rules are computed, not guessed.",
+                  body: "Each criterion returns pass, fail, or unknown with a reason. The language model cannot invent an income cap, benefit amount, or portal URL.",
+                },
+                {
+                  label: "03 / Evidence",
+                  title: "Cited and verifiable.",
+                  body: "Verifies official sources before answering, streams every tool input and output, and generates a downloadable application pack for each match.",
+                },
+              ].map((item, i) => (
+                <div key={item.label} className="capability-card capability-card-dark">
+                  <div className="text-coral-soft mb-5"><CapabilityIcon variant={i} /></div>
+                  <p className="mono-label text-[11px] text-coral-soft">{item.label}</p>
+                  <h3 className="feature-heading mt-3">{item.title}</h3>
+                  <p className="text-sm text-white/70 mt-3 leading-relaxed">{item.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="catalogue" className="mx-auto max-w-[1440px] px-6 sm:px-10 pb-24 scroll-mt-20">
+          <div className="flex flex-wrap items-end justify-between gap-6 mb-8">
+            <div>
+              <p className="mono-label text-slate">Scheme index / {SCHEMES.length} entries</p>
+              <h2 className="section-heading mt-2">The catalogue behind the agent.</h2>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {DOMAINS.map((d) => (
+                <button key={d} type="button" onClick={() => setDomain(d)} aria-pressed={domain === d} className="btn-pill-outline">
+                  {d}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="border-b border-hairline">
+            <div className="hidden md:grid grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.6fr)_auto] gap-6 py-3 text-slate">
+              <span className="mono-label text-[11px]">Scheme</span>
+              <span className="mono-label text-[11px]">Domain</span>
+              <span className="mono-label text-[11px]">Documented benefit</span>
+              <span className="mono-label text-[11px]">Source</span>
+            </div>
+            {catalogue.map((s) => (
+              <div key={s.id} className="research-row grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.6fr)_auto] gap-2 md:gap-6 items-start md:items-center py-5 px-2 md:px-0">
+                <div>
+                  <p className="text-[15px] font-medium text-ink">{s.name}</p>
+                  <p className="micro text-body-muted mt-0.5">{s.ministry}</p>
+                </div>
+                <p className="text-sm text-body-muted">{s.domain}</p>
+                <p className="text-sm text-ink">{s.benefit}</p>
+                <a href={s.officialUrl} target="_blank" rel="noopener noreferrer" className="text-link whitespace-nowrap">
+                  Official portal ↗
+                </a>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t border-line bg-surface/70">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
-          <span>Yojana Setu · Built for AI Agent Hackathon 2026 by Cosmicraft Labs</span>
-          <span>Reference rules only — always confirm eligibility on official government portals.</span>
+      <footer className="bg-primary text-white">
+        <div className="mx-auto max-w-[1440px] px-6 sm:px-10 py-16">
+          <p className="mono-label text-coral mb-5">AI Agent Hackathon 2026</p>
+          <div className="flex flex-wrap items-end justify-between gap-8 border-b border-white/20 pb-12">
+            <h2 className="display-product text-white max-w-2xl">Built for the people systems leave behind.</h2>
+            <div className="flex flex-wrap gap-6">
+              <a href="https://github.com/Swapneel-Sethi/yojana-setu" target="_blank" rel="noopener noreferrer" className="text-link-light">Source repository ↗</a>
+              <a href="https://discord.gg/dnpPP2x2Fn" target="_blank" rel="noopener noreferrer" className="text-link-light">Community ↗</a>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-6">
+            <p className="micro text-white/55">Yojana Setu · Reference rules, not legal advice. Always confirm current criteria on official portals.</p>
+            <p className="micro text-white/55">Design system: cohere.com · OpenDesignMD (MIT)</p>
+          </div>
         </div>
       </footer>
     </div>

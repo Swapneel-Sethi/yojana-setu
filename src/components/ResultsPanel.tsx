@@ -9,10 +9,12 @@ interface Props {
   running: boolean;
 }
 
+type Filter = "all" | "eligible" | "likely";
+
 const STATUS_META = {
-  eligible: { label: "Eligible", cls: "bg-sage-soft text-sage border-[#c8e2d4]" },
-  "likely-eligible": { label: "Likely eligible", cls: "bg-[#fcf0e6] text-saffron border-[#f2d6c0]" },
-  "not-eligible": { label: "Not eligible", cls: "bg-rose-soft text-rose border-[#f0cdd5]" },
+  eligible: { label: "Eligible", color: "#003c33", bg: "#edfce9", border: "#c9e5c4" },
+  "likely-eligible": { label: "Likely", color: "#8a3b1f", bg: "#fff1ec", border: "#ffad9b" },
+  "not-eligible": { label: "Not eligible", color: "#b30000", bg: "#f2f2f2", border: "#d9d9dd" },
 };
 
 function downloadPack(profile: AgentResponse["profile"], match: EligibilityResult) {
@@ -27,70 +29,59 @@ function downloadPack(profile: AgentResponse["profile"], match: EligibilityResul
   URL.revokeObjectURL(url);
 }
 
-function SchemeCard({
+function SchemeRow({
   match,
   profile,
   checked,
   onToggle,
+  featured,
 }: {
   match: EligibilityResult;
   profile: AgentResponse["profile"];
   checked: Set<string>;
   onToggle: (key: string) => void;
+  featured: boolean;
 }) {
   const meta = STATUS_META[match.status];
   const docsDone = match.documents.filter((_, i) => checked.has(`${match.schemeId}:${i}`)).length;
 
   return (
-    <article className="rounded-xl border border-line bg-surface p-3.5 transition-shadow hover:shadow-md">
-      <div className="flex items-start justify-between gap-2">
+    <article className={`px-5 py-6 ${featured ? "bg-soft-stone" : "bg-canvas"} border-t border-hairline first:border-t-0`}>
+      <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className={`chip border ${meta.cls}`}>{meta.label}</span>
-            <span className="font-mono text-[11px] font-bold text-indigo">{match.score}% match</span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span
+              className="mono-label text-[10px] px-2.5 py-1 rounded-full"
+              style={{ color: meta.color, background: meta.bg, border: `1px solid ${meta.border}` }}
+            >
+              {meta.label}
+            </span>
+            <span className="mono-label text-[11px] text-slate">{match.score}% rule match</span>
           </div>
-          <h4 className="text-sm font-bold text-ink mt-1.5 leading-snug">{match.schemeName}</h4>
-          <p className="text-[11px] text-saffron font-semibold mt-0.5">{match.benefit}</p>
+          <h4 className="feature-heading mt-3 text-ink">{match.schemeName}</h4>
+          <p className="text-sm text-body-muted mt-1">{match.benefit}</p>
         </div>
-        <div
-          className="shrink-0 h-10 w-10 rounded-full flex items-center justify-center font-mono text-xs font-bold border-2"
-          style={{
-            borderColor: match.status === "eligible" ? "#256B4D" : match.status === "likely-eligible" ? "#C2570E" : "#A8324A",
-            color: match.status === "eligible" ? "#256B4D" : match.status === "likely-eligible" ? "#C2570E" : "#A8324A",
-          }}
-          aria-label={`${match.score} percent rule match`}
-        >
+        <span className="font-mono text-2xl font-normal text-primary shrink-0 tabular-nums">
           {match.score}
-        </div>
+        </span>
       </div>
 
-      <div className="h-1.5 w-full rounded-full bg-paper overflow-hidden mt-3" aria-hidden>
-        <div
-          className="h-full rounded-full"
-          style={{
-            width: `${match.score}%`,
-            background: match.status === "eligible" ? "#256B4D" : match.status === "likely-eligible" ? "#E8792B" : "#A8324A",
-          }}
-        />
-      </div>
-
-      <details className="mt-2.5 group">
-        <summary className="text-[11px] font-semibold text-indigo cursor-pointer select-none">
-          Rule checks ({match.passed} pass · {match.failed} fail · {match.unknown} unknown)
+      <details className="mt-4 group">
+        <summary className="mono-label text-[11px] text-action-blue cursor-pointer select-none">
+          Rule checks · {match.passed} pass / {match.failed} fail / {match.unknown} unknown
         </summary>
-        <ul className="mt-2 space-y-1.5">
+        <ul className="mt-3">
           {match.checks.map((c, i) => (
-            <li key={i} className="flex items-start gap-2 text-[11px] leading-snug">
+            <li key={i} className="flex items-start gap-3 border-t border-hairline py-2.5 text-[13px] leading-snug">
               <span
-                className={`font-mono font-bold shrink-0 ${
-                  c.status === "pass" ? "text-sage" : c.status === "fail" ? "text-rose" : "text-saffron"
-                }`}
+                className="font-mono shrink-0 w-3"
+                style={{ color: c.status === "pass" ? "#003c33" : c.status === "fail" ? "#b30000" : "#8a3b1f" }}
               >
                 {c.status === "pass" ? "✓" : c.status === "fail" ? "✕" : "?"}
               </span>
               <span className="text-ink">
                 {c.label}
-                <span className="text-muted"> — {c.reason}</span>
+                <span className="text-body-muted"> — {c.reason}</span>
               </span>
             </li>
           ))}
@@ -98,29 +89,25 @@ function SchemeCard({
       </details>
 
       {match.status !== "not-eligible" && (
-        <div className="mt-3 pt-2.5 border-t border-line">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-bold text-indigo uppercase tracking-wide">
-              Document checklist ({docsDone}/{match.documents.length})
-            </p>
+        <div className="mt-5 pt-4 border-t border-hairline">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="mono-label text-[11px] text-slate">Document checklist · {docsDone}/{match.documents.length}</p>
             {match.missingDocuments.length > 0 && (
-              <span className="chip bg-rose-soft text-rose border-[#f0cdd5] text-[10px]">
-                {match.missingDocuments.length} to gather
-              </span>
+              <span className="mono-label text-[10px] text-[#8a3b1f]">{match.missingDocuments.length} to gather</span>
             )}
           </div>
-          <ul className="mt-2 space-y-1">
+          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-1.5">
             {match.documents.map((doc, i) => {
               const key = `${match.schemeId}:${i}`;
               const isChecked = checked.has(key);
               return (
                 <li key={key}>
-                  <label className="flex items-start gap-2 text-[11px] text-ink cursor-pointer py-0.5">
+                  <label className="flex items-start gap-2.5 text-[13px] text-ink cursor-pointer py-1">
                     <input
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => onToggle(key)}
-                      className="mt-0.5 h-3.5 w-3.5 accent-[#233A7E] shrink-0"
+                      className="mt-0.5 h-3.5 w-3.5 accent-[#17171c] shrink-0"
                     />
                     <span className={isChecked ? "line-through text-muted" : ""}>{doc}</span>
                   </label>
@@ -128,20 +115,11 @@ function SchemeCard({
               );
             })}
           </ul>
-          <div className="flex flex-wrap gap-2 mt-3">
-            <button
-              type="button"
-              onClick={() => downloadPack(profile, match)}
-              className="btn-secondary text-[11px] px-2.5 py-1.5"
-            >
+          <div className="flex flex-wrap items-center gap-5 mt-5">
+            <button type="button" onClick={() => downloadPack(profile, match)} className="btn-pill-outline">
               Download action pack
             </button>
-            <a
-              href={match.officialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-secondary text-[11px] px-2.5 py-1.5"
-            >
+            <a href={match.officialUrl} target="_blank" rel="noopener noreferrer" className="text-link">
               Official portal ↗
             </a>
           </div>
@@ -152,6 +130,7 @@ function SchemeCard({
 }
 
 export default function ResultsPanel({ result, running }: Props) {
+  const [filter, setFilter] = useState<Filter>("all");
   const runKey = result ? `${result.profile.name}:${result.elapsedMs}` : "";
   const [docState, setDocState] = useState<{ key: string; items: Set<string> }>({
     key: "",
@@ -167,52 +146,72 @@ export default function ResultsPanel({ result, running }: Props) {
 
   const matches = result?.matches ?? [];
   const good = matches.filter((m) => m.status !== "not-eligible");
+  const visible = matches.filter((m) => {
+    if (filter === "eligible") return m.status === "eligible";
+    if (filter === "likely") return m.status === "likely-eligible";
+    return true;
+  });
 
   return (
-    <section aria-label="Matched schemes and action plan" className="card p-4 sm:p-5 flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-bold tracking-wide uppercase text-indigo">3 · Action Plan</h2>
-          <p className="text-xs text-muted mt-0.5">Ranked by rule fit and documented benefit</p>
+    <section aria-label="Matched schemes and action plan" className="bg-canvas border border-border-light rounded-lg flex flex-col">
+      <div className="p-8 pb-6 border-b border-hairline">
+        <p className="mono-label text-slate">03 / Action plan</p>
+        <div className="flex flex-wrap items-end justify-between gap-3 mt-2">
+          <h2 className="feature-heading">Ranked outcomes.</h2>
+          {result && <span className="mono-label text-[11px] text-deep-green">{good.length} qualifying schemes</span>}
         </div>
-        {result && (
-          <span className="chip bg-sage-soft text-sage border-[#c8e2d4]">
-            {good.length} match{good.length === 1 ? "" : "es"}
-          </span>
-        )}
+        <div className="flex flex-wrap gap-2 mt-5">
+          {([
+            ["all", `All (${matches.length})`],
+            ["eligible", `Eligible (${matches.filter((m) => m.status === "eligible").length})`],
+            ["likely", `Likely (${matches.filter((m) => m.status === "likely-eligible").length})`],
+          ] as [Filter, string][]).map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setFilter(id)} aria-pressed={filter === id} className="btn-pill-outline">
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {!result && !running && (
-        <div className="rounded-xl border border-dashed border-[#cfc8b8] bg-paper/50 p-5 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-indigo-soft text-indigo font-mono text-lg font-bold">
-            03
-          </div>
-          <p className="text-sm font-semibold text-ink">No action plan yet</p>
-          <p className="text-xs text-muted mt-1 leading-relaxed">
-            Run the agent to see ranked schemes, exact rule checks, document checklists and ready-to-download application packs.
+        <div className="p-8">
+          <p className="mono-label text-[11px] text-slate mb-3">No evaluation yet</p>
+          <p className="text-sm text-body-muted leading-relaxed">
+            Run the agent to see ranked schemes, exact rule checks, document checklists and downloadable application packs.
           </p>
         </div>
       )}
 
       {running && !result && (
-        <div className="space-y-2" aria-hidden>
+        <div className="p-8 space-y-4" aria-hidden>
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-28 rounded-xl bg-paper/70 border border-line animate-pulse" />
+            <div key={i} className="h-24 bg-soft-stone animate-pulse" />
           ))}
         </div>
       )}
 
-      {matches.length > 0 && (
-        <div className="space-y-2.5 max-h-[820px] overflow-y-auto pr-1">
-          {matches.map((m) => (
-            <SchemeCard key={m.schemeId} match={m} profile={result!.profile} checked={checked} onToggle={toggle} />
+      {visible.length > 0 && (
+        <div className="max-h-[820px] overflow-y-auto">
+          {visible.map((m, i) => (
+            <SchemeRow
+              key={m.schemeId}
+              match={m}
+              profile={result!.profile}
+              checked={checked}
+              onToggle={toggle}
+              featured={i === 0 && m.status !== "not-eligible"}
+            />
           ))}
         </div>
+      )}
+
+      {filter !== "all" && visible.length === 0 && result && (
+        <p className="p-8 text-sm text-body-muted">No schemes in this category for the current profile.</p>
       )}
 
       {result && (
-        <p className="text-[10px] text-muted leading-relaxed border-t border-line pt-2.5">
-          Curated reference rules for demonstration. Government criteria and income caps change; always verify on the linked official portal before applying.
+        <p className="micro text-muted px-8 py-4 border-t border-hairline leading-relaxed">
+          Curated reference rules for demonstration. Government criteria change; verify on the linked official portal before applying.
         </p>
       )}
     </section>
