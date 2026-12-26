@@ -114,12 +114,23 @@ export default function Home() {
     return () => controllerRef.current?.abort();
   }, [run]);
 
+  const focusConsoleOnMobile = () => {
+    if (!window.matchMedia("(max-width: 1023px)").matches) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => {
+      document
+        .getElementById("agent-console")
+        ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+  };
+
   const selectDemo = (id: string) => {
     const demo = DEMO_PROFILES.find((d) => d.id === id);
     if (!demo) return;
     setActiveDemo(id);
     setProfile(demo.profile);
     void run(demo.profile);
+    focusConsoleOnMobile();
   };
 
   const changeProfile = (next: Profile) => {
@@ -127,10 +138,21 @@ export default function Home() {
     setActiveDemo(null);
   };
 
+  const handleRun = () => {
+    void run(profile);
+    focusConsoleOnMobile();
+  };
+
   const catalogue = SCHEMES.filter((s) => matchesDomain(domain, s));
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
+      <a
+        href="#workspace"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-full focus:text-sm"
+      >
+        Skip to workspace
+      </a>
       <div className="bg-cohere-black text-white min-h-9 py-2 flex items-center justify-center px-4">
         <p className="micro text-white/75 text-center">
           AI Agent Hackathon 2026 · Cosmicraft Labs — Open Innovation
@@ -158,7 +180,7 @@ export default function Home() {
             <a href="https://github.com/Swapneel-Sethi/yojana-setu" target="_blank" rel="noopener noreferrer" className="btn-pill-outline hide-mobile">
               GitHub ↗
             </a>
-            <a href="#workspace" className="btn-primary btn-primary-compact hide-mobile">Launch agent</a>
+            <a href="#workspace" className="btn-primary btn-primary-compact">Launch agent</a>
           </div>
         </div>
       </header>
@@ -187,7 +209,15 @@ export default function Home() {
               { value: "100%", label: "Rules cited" },
               { value: "0", label: "Sign-up required" },
             ].map((stat, i) => (
-              <div key={stat.label} className={`py-7 ${i > 0 ? "border-l border-hairline pl-6 sm:pl-10" : ""}`}>
+              <div
+                key={stat.label}
+                className={[
+                  "py-7",
+                  i % 2 === 1 ? "border-l border-hairline pl-5 sm:pl-8" : "",
+                  i >= 2 ? "border-t border-hairline md:border-t-0" : "",
+                  i > 0 ? "md:border-l md:border-hairline md:pl-10" : "",
+                ].join(" ")}
+              >
                 <div className="stat-value">{stat.value}</div>
                 <div className="mono-label text-[11px] text-slate mt-2">{stat.label}</div>
               </div>
@@ -205,17 +235,21 @@ export default function Home() {
               Select a reference citizen, inspect every tool call, then edit the profile and re-run.
             </p>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-[350px_minmax(0,1fr)_440px] gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_420px] gap-6 items-start">
             <ProfilePanel
               profile={profile}
               activeDemo={activeDemo}
               running={running}
               onChange={changeProfile}
               onSelectDemo={selectDemo}
-              onRun={() => void run(profile)}
+              onRun={handleRun}
             />
-            <AgentConsole trace={trace} running={running} result={result} error={error} />
-            <ResultsPanel result={result} running={running} />
+            <div id="agent-console" className="min-w-0 scroll-mt-24">
+              <AgentConsole trace={trace} running={running} result={result} error={error} />
+            </div>
+            <div className="min-w-0 lg:col-span-2 xl:col-span-1">
+              <ResultsPanel result={result} running={running} />
+            </div>
           </div>
         </section>
 
@@ -233,7 +267,7 @@ export default function Home() {
               <a href="#catalogue" className="text-link-light">Inspect the scheme index ↗</a>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mt-14">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mt-14">
               {[
                 {
                   label: "01 / Discovery",
@@ -268,7 +302,7 @@ export default function Home() {
               <p className="mono-label text-slate">Scheme index / {SCHEMES.length} entries</p>
               <h2 className="section-heading mt-2">The catalogue behind the agent.</h2>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter schemes by domain">
               {DOMAINS.map((d) => (
                 <button key={d} type="button" onClick={() => setDomain(d)} aria-pressed={domain === d} className="btn-pill-outline">
                   {d}

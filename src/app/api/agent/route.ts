@@ -17,8 +17,14 @@ export async function POST(request: Request) {
   const stream = new ReadableStream({
     async start(controller) {
       const trace: TraceEvent[] = [];
+      let closed = false;
       const send = (payload: unknown) => {
-        controller.enqueue(encoder.encode(`${JSON.stringify(payload)}\n`));
+        if (closed) return;
+        try {
+          controller.enqueue(encoder.encode(`${JSON.stringify(payload)}\n`));
+        } catch {
+          closed = true;
+        }
       };
       const emit = (event: TraceEvent) => {
         trace.push(event);
@@ -40,7 +46,14 @@ export async function POST(request: Request) {
         });
         send({ done: true, error: message });
       } finally {
-        controller.close();
+        if (!closed) {
+          closed = true;
+          try {
+            controller.close();
+          } catch {
+            // stream already cancelled by client
+          }
+        }
       }
     },
   });

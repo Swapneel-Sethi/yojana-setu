@@ -42,6 +42,7 @@ function SchemeRow({
   onToggle: (key: string) => void;
   featured: boolean;
 }) {
+  const [saved, setSaved] = useState(false);
   const meta = STATUS_META[match.status];
   const docsDone = match.documents.filter((_, i) => checked.has(`${match.schemeId}:${i}`)).length;
 
@@ -56,7 +57,7 @@ function SchemeRow({
             >
               {meta.label}
             </span>
-            <span className="mono-label text-[11px] text-slate">{match.score}% rule match</span>
+            <span className="mono-label text-[11px] text-body-muted">{match.score}% rule match</span>
           </div>
           <h4 className="feature-heading mt-3 text-ink">{match.schemeName}</h4>
           <p className="text-sm text-body-muted mt-1">{match.benefit}</p>
@@ -91,7 +92,7 @@ function SchemeRow({
       {match.status !== "not-eligible" && (
         <div className="mt-5 pt-4 border-t border-hairline">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="mono-label text-[11px] text-slate">Document checklist · {docsDone}/{match.documents.length}</p>
+            <p className="mono-label text-[11px] text-body-muted">Document checklist · {docsDone}/{match.documents.length}</p>
             {match.missingDocuments.length > 0 && (
               <span className="mono-label text-[10px] text-[#8a3b1f]">{match.missingDocuments.length} to gather</span>
             )}
@@ -109,15 +110,23 @@ function SchemeRow({
                       onChange={() => onToggle(key)}
                       className="mt-0.5 h-3.5 w-3.5 accent-[#17171c] shrink-0"
                     />
-                    <span className={isChecked ? "line-through text-muted" : ""}>{doc}</span>
+                    <span className={isChecked ? "line-through text-body-muted" : ""}>{doc}</span>
                   </label>
                 </li>
               );
             })}
           </ul>
           <div className="flex flex-wrap items-center gap-5 mt-5">
-            <button type="button" onClick={() => downloadPack(profile, match)} className="btn-pill-outline">
-              Download action pack
+            <button
+              type="button"
+              onClick={() => {
+                downloadPack(profile, match);
+                setSaved(true);
+                setTimeout(() => setSaved(false), 2200);
+              }}
+              className="btn-pill-outline"
+            >
+              {saved ? "Downloaded ✓" : "Download action pack"}
             </button>
             <a href={match.officialUrl} target="_blank" rel="noopener noreferrer" className="text-link">
               Official portal ↗
@@ -130,8 +139,13 @@ function SchemeRow({
 }
 
 export default function ResultsPanel({ result, running }: Props) {
-  const [filter, setFilter] = useState<Filter>("all");
   const runKey = result ? `${result.profile.name}:${result.elapsedMs}` : "";
+  const [filterState, setFilterState] = useState<{ key: string; value: Filter }>({
+    key: "",
+    value: "all",
+  });
+  const filter = filterState.key === runKey ? filterState.value : "all";
+  const setFilter = (value: Filter) => setFilterState({ key: runKey, value });
   const [docState, setDocState] = useState<{ key: string; items: Set<string> }>({
     key: "",
     items: new Set(),
@@ -160,7 +174,7 @@ export default function ResultsPanel({ result, running }: Props) {
           <h2 className="feature-heading">Ranked outcomes.</h2>
           {result && <span className="mono-label text-[11px] text-deep-green">{good.length} qualifying schemes</span>}
         </div>
-        <div className="flex flex-wrap gap-2 mt-5">
+        <div className="flex flex-wrap gap-2 mt-5" role="group" aria-label="Filter results by eligibility">
           {([
             ["all", `All (${matches.length})`],
             ["eligible", `Eligible (${matches.filter((m) => m.status === "eligible").length})`],
@@ -210,7 +224,7 @@ export default function ResultsPanel({ result, running }: Props) {
       )}
 
       {result && (
-        <p className="micro text-muted px-8 py-4 border-t border-hairline leading-relaxed">
+        <p className="micro text-body-muted px-8 py-4 border-t border-hairline leading-relaxed">
           Curated reference rules for demonstration. Government criteria change; verify on the linked official portal before applying.
         </p>
       )}

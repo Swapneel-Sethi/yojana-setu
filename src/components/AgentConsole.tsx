@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { AgentResponse, TraceEvent } from "@/lib/types";
 
 interface Props {
@@ -35,6 +36,12 @@ function eventStyle(type: TraceEvent["type"]) {
 }
 
 export default function AgentConsole({ trace, running, result, error }: Props) {
+  const traceRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = traceRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [trace.length]);
+
   return (
     <section aria-label="Agent execution console" className="agent-console-card flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/15 pb-5">
@@ -71,7 +78,7 @@ export default function AgentConsole({ trace, running, result, error }: Props) {
         </div>
       )}
 
-      <div aria-live="polite" aria-atomic="false" className="space-y-0 max-h-[430px] overflow-y-auto pr-1">
+      <div ref={traceRef} aria-live="polite" aria-atomic="false" className="space-y-0 max-h-[430px] overflow-y-auto pr-1">
         {trace.map((e) => {
           const style = eventStyle(e.type);
           return (
@@ -82,7 +89,7 @@ export default function AgentConsole({ trace, running, result, error }: Props) {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="mono-label text-[10px] text-white/55">{style.tag}</span>
                     <span className="text-sm font-medium text-white truncate">{e.label}</span>
-                    <span className="mono-label text-[10px] text-white/45 ml-auto">{e.elapsedMs}ms</span>
+                    <span className="mono-label text-[10px] text-white/60 ml-auto">{e.elapsedMs}ms</span>
                   </div>
                   <p className="text-[13px] text-white/60 mt-1 leading-relaxed">{e.detail}</p>
                   {Boolean(e.args || e.result) && (

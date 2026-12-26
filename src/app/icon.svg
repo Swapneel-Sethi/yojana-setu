@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <rect width="32" height="32" fill="#ffffff"/>
+  <rect x="2" y="2" width="28" height="28" fill="none" stroke="#17171c" stroke-width="2"/>
+  <text x="16" y="20" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="-0.6" fill="#17171c">YS</text>
+</svg>

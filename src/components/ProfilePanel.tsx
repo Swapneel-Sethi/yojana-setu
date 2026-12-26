@@ -57,7 +57,7 @@ export default function ProfilePanel({
         </p>
       </div>
 
-      <div className="border-t border-hairline">
+      <div>
         {DEMO_PROFILES.map((demo) => {
           const active = activeDemo === demo.id;
           return (
@@ -71,13 +71,13 @@ export default function ProfilePanel({
               }`}
             >
               <span className="min-w-0">
-                <span className="flex items-center gap-2">
+                <span className="flex items-center gap-2 flex-wrap">
                   <span className="h-2 w-2 rounded-full shrink-0" style={{ background: demo.accent }} />
                   <span className="text-[15px] font-medium text-ink">{demo.title}</span>
+                  {active && <span className="mono-label text-[9px] text-primary">Active</span>}
                 </span>
                 <span className="block text-[13px] text-body-muted mt-1 pl-4">{demo.subtitle}</span>
               </span>
-              {active && <span className="mono-label text-[10px] text-primary shrink-0">Active</span>}
             </button>
           );
         })}
