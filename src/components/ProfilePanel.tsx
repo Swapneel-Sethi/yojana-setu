@@ -161,6 +161,127 @@ export default function ProfilePanel({
             <input id="p-marks" type="number" min={0} max={100} className="input-field" value={profile.studentMarks ?? ""} onChange={(e) => set("studentMarks", e.target.value === "" ? null : Number(e.target.value))} />
           </div>
         )}
+
+        <details open className="border-t border-hairline pt-4">
+          <summary className="mono-label text-[11px] text-slate cursor-pointer select-none">
+            Verification details · drives UNKNOWN checks
+          </summary>
+          <div className="grid grid-cols-2 gap-4 mt-4">
+            {(
+              [
+                ["landInOwnName", "Land in your name", "Is the land recorded in your name?"],
+                ["incomeTaxPayer", "Pays income tax", "Does any family member pay income tax?"],
+                ["govtEmployee", "Govt employee in family", "Is anyone in the family a government employee?"],
+                ["pensioner", "Govt pensioner (₹10k+)", "Does anyone receive a government pension above ₹10,000/month?"],
+                ["receivingPmkisan", "Receiving PM-KISAN", "Are you currently a PM-KISAN beneficiary?"],
+                ["ekycCompleted", "PM-KISAN e-KYC done", "Has PM-KISAN e-KYC been completed?"],
+                ["pmaygListed", "On PMAY-G / SECC list", "Is the household on the PMAY-G or SECC beneficiary list?"],
+              ] as const
+            ).map(([key, label, hint]) => (
+              <div key={key} className={key === "landInOwnName" || key === "govtEmployee" ? "col-span-2" : ""}>
+                <label className="field-label" htmlFor={`p-${key}`} title={hint}>{label}</label>
+                <select
+                  id={`p-${key}`}
+                  className="input-field"
+                  value={profile[key]}
+                  onChange={(e) => set(key, e.target.value as Profile[typeof key])}
+                >
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                  <option value="unknown">Not sure</option>
+                </select>
+              </div>
+            ))}
+
+            <div>
+              <label className="field-label" htmlFor="p-ration">Ration card type</label>
+              <select
+                id="p-ration"
+                className="input-field"
+                value={profile.rationCardType}
+                onChange={(e) => set("rationCardType", e.target.value as Profile["rationCardType"])}
+              >
+                <option value="unknown">Not sure</option>
+                <option value="PHH">PHH</option>
+                <option value="AAY">AAY</option>
+                <option value="NFSA">NFSA</option>
+                <option value="Other">Other</option>
+                <option value="None">None</option>
+              </select>
+            </div>
+            <div>
+              <label className="field-label" htmlFor="p-season">Crop season</label>
+              <select
+                id="p-season"
+                className="input-field"
+                value={profile.season}
+                onChange={(e) => set("season", e.target.value as Profile["season"])}
+              >
+                <option value="unknown">Not sure</option>
+                <option value="Kharif">Kharif</option>
+                <option value="Rabi">Rabi</option>
+              </select>
+            </div>
+            <div>
+              <label className="field-label" htmlFor="p-crop">Main crop</label>
+              <select
+                id="p-crop"
+                className="input-field"
+                value={profile.crop}
+                onChange={(e) => set("crop", e.target.value as Profile["crop"])}
+              >
+                <option value="unknown">Not sure</option>
+                <option value="Paddy">Paddy</option>
+                <option value="Wheat">Wheat</option>
+                <option value="Maize">Maize</option>
+                <option value="Pulses">Pulses</option>
+                <option value="Sugarcane">Sugarcane</option>
+                <option value="none">No crop</option>
+              </select>
+            </div>
+            <div>
+              <label className="field-label" htmlFor="p-district">District</label>
+              <input
+                id="p-district"
+                className="input-field"
+                placeholder="e.g. Patna"
+                value={profile.district}
+                onChange={(e) => set("district", e.target.value)}
+              />
+            </div>
+            {profile.hasGirlChild && (
+              <>
+                <div>
+                  <label className="field-label" htmlFor="p-daughter-class">Daughter class</label>
+                  <input
+                    id="p-daughter-class"
+                    type="number"
+                    min={1}
+                    max={12}
+                    placeholder="1–12"
+                    className="input-field"
+                    value={profile.daughterClass ?? ""}
+                    onChange={(e) => set("daughterClass", e.target.value === "" ? null : Number(e.target.value))}
+                  />
+                </div>
+                <div>
+                  <label className="field-label" htmlFor="p-school-type">School type</label>
+                  <select
+                    id="p-school-type"
+                    className="input-field"
+                    value={profile.schoolType}
+                    onChange={(e) => set("schoolType", e.target.value as Profile["schoolType"])}
+                  >
+                    <option value="unknown">Not sure</option>
+                    <option value="government">Government</option>
+                    <option value="aided">Aided</option>
+                    <option value="private">Private</option>
+                  </select>
+                </div>
+              </>
+            )}
+          </div>
+        </details>
       </div>
 
       <button type="button" onClick={onRun} disabled={running} className="btn-primary w-full">

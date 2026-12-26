@@ -8,11 +8,11 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 LINES = [
     "Good evening, sir. Across India, millions of citizens qualify for government welfare schemes yet never receive them. Eligibility rules are scattered, documents confusing, portals fragmented. Existing tools list schemes. They do not act.",
-    "Step one. Select a citizen profile. Here is Ramesh, a small farmer in Bihar. Upon selection, Yojana Setu plans its own approach, then calls tools live: searching the scheme catalogue, evaluating published rules deterministically, and verifying official sources.",
-    "Step two. Review the action plan. For Ramesh, the agent ranks PM KISAN, PMAY Gramin, and Kisan Credit Card. Expand any rule check to see why. Tick off documents as you gather them, and download a complete application pack.",
-    "Step three. Adapt the profile like a real user. Change annual income to ninety thousand rupees, then run the agent again. Every rule check recomputes from the updated facts, with no stale recommendations.",
-    "Step four. Or choose another citizen. Sunita is a street vendor in Uttar Pradesh. The agent plans afresh and surfaces PM SVANidhi, Ujjwala, Sukanya Samriddhi, and Stand-Up India, each tied to her profile.",
-    "Every tool call is visible, every source cited, and no eligibility rule is invented. Yojana Setu is ready for your submission, sir.",
+    "Step one. Select a citizen profile. Here is Ramesh, a small farmer in Bihar. Yojana Setu plans its own approach, then calls tools live across eighteen central and Bihar schemes: searching the catalogue, evaluating each rule deterministically, and verifying official sources.",
+    "Step two. Review the audited action plan. Every rule returns pass, fail, or unknown, with a rule ID, verified date, and official source link. Open questions are listed so nothing is guessed. Tick documents, then download the application pack with its complete audit record.",
+    "Step three. Confirm the missing details. We mark PM-KISAN enrolment, e-KYC, crop, district, and season as confirmed, then re-run. Unknown checks convert into firm passes, and the decision changes immediately.",
+    "Step four. Switch to Sunita, a street vendor in Uttar Pradesh. The agent plans afresh for her profile. Notice Vas Sthal Kray Sahayata is decisively rejected for a land-owning household, because the landless condition fails.",
+    "Same input, same rule version, same result. The model plans and explains; deterministic code decides. Every source cited, no rule invented. Yojana Setu is ready for your submission, sir.",
 ]
 
 VOICE = "en-GB-OliverNeural"

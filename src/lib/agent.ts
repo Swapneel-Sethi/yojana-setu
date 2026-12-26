@@ -14,7 +14,7 @@ function safeIds(value: unknown): string[] {
         .map((id) => id.trim())
         .filter((id) => SCHEME_BY_ID.has(id))
     )
-  ).slice(0, 10);
+  ).slice(0, 24);
 }
 
 function defaultSummary(profile: Profile, matches: EligibilityResult[]): string {
@@ -24,7 +24,9 @@ function defaultSummary(profile: Profile, matches: EligibilityResult[]): string 
   }
   const top = good[0];
   const other = good.length > 1 ? ` Plus ${good.length - 1} more worth checking.` : "";
-  return `${profile.name} qualifies most strongly for ${top.schemeName} (${top.benefit}, ${top.score}% rule match).${other} Rules change; confirm current criteria on each official portal before applying.`;
+  const checkCount = good.filter((m) => m.status === "likely-eligible").length;
+  const pending = checkCount > 0 ? ` ${checkCount} need${checkCount === 1 ? "s" : ""} a few more details verified.` : "";
+  return `${profile.name} qualifies most strongly for ${top.schemeName} (${top.benefit}, ${top.score}% rule match).${other}${pending} Rules change; confirm current criteria on each official portal before applying.`;
 }
 
 export async function runAgent(profile: Profile, emit: Emit): Promise<AgentResponse> {
@@ -32,7 +34,7 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
   let step = 0;
   const toolsUsed: string[] = [];
   const evaluated = new Map<string, EligibilityResult>();
-  const citations = new Map<string, { schemeName: string; url: string; label: string }>();
+  const citations = new Map<string, { schemeName: string; url: string; label: string; verifiedOn?: string }>();
   let provider = hasLlmKey() ? "xKiro + deterministic rules" : "Deterministic rules (offline mode)";
 
   const event = (type: TraceEvent["type"], label: string, detail: string, extra: Partial<TraceEvent> = {}) => {
@@ -73,13 +75,16 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
           results: results.map((r) => ({
             schemeId: r.schemeId,
             schemeName: r.schemeName,
+            level: r.level,
             status: r.status,
             score: r.score,
             passed: r.passed,
             failed: r.failed,
             unknown: r.unknown,
             benefit: r.benefit,
-            checks: r.checks.map((c) => `${c.status}: ${c.label}`),
+            ruleChecks: r.checks.map((c) => `${c.ruleId} ${c.status}: ${c.label}`),
+            missingInfo: r.missingInfo,
+            verifiedOn: r.verifiedOn,
           })),
         };
         break;
@@ -119,7 +124,7 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
         const ids = safeIds(args.schemeIds);
         ids.forEach((id) => {
           const s = SCHEME_BY_ID.get(id)!;
-          citations.set(id, { schemeName: s.shortName, url: s.officialUrl, label: s.officialSource });
+          citations.set(id, { schemeName: s.shortName, url: s.officialUrl, label: s.officialSource, verifiedOn: s.verifiedOn });
         });
         output = {
           verified: ids.map((id) => SCHEME_BY_ID.get(id)!.officialSource),
@@ -140,6 +145,7 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
 
   let summary = "";
   let nextSteps: string[] = [];
+  let llmPlanned = false;
 
   if (hasLlmKey()) {
     const messages: LlmMessage[] = [
@@ -151,7 +157,7 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
     ];
 
     try {
-      for (let turn = 0; turn < 4; turn++) {
+      for (let turn = 0; turn < 3; turn++) {
         if (Date.now() - started > 32_000) break;
         const message = await callLlm(messages, { allowTools: true });
         messages.push(message);
@@ -170,35 +176,8 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
         if (calls.some((c) => c.function.name === "verify_sources")) break;
       }
 
-      event("status", "Reasoning complete", "Synthesising cited action plan.");
-      const matchedIds = Array.from(evaluated.keys());
-      if (Date.now() - started > 42_000) throw new Error("LLM deadline reached; using deterministic summary");
-      const finalMessage = await callLlm(
-        [
-          ...messages,
-          {
-            role: "user",
-            content: `Produce the final response as JSON with keys "summary" (2 sentences max) and "nextSteps" (array of 3 short strings). Use only facts from tool results for scheme IDs ${JSON.stringify(matchedIds)}. Mention that rules must be verified on official portals.`,
-          },
-        ],
-        { allowTools: false, jsonMode: true }
-      );
-      const rawText = (finalMessage.content ?? "")
-        .replace(/^```(?:json)?\s*/i, "")
-        .replace(/\s*```$/, "")
-        .trim();
-      try {
-        const parsed = JSON.parse(rawText.match(/\{[\s\S]*\}/)?.[0] ?? rawText) as {
-          summary?: unknown;
-          nextSteps?: unknown;
-        };
-        if (typeof parsed.summary === "string") summary = parsed.summary.trim();
-        if (Array.isArray(parsed.nextSteps)) {
-          nextSteps = parsed.nextSteps.filter((s): s is string => typeof s === "string").slice(0, 4);
-        }
-      } catch {
-        event("status", "Summary fallback", "Using deterministic summary from tool results.");
-      }
+      llmPlanned = true;
+      event("status", "Planning complete", "Evaluating remaining rule checks and drafting cited verdict.");
     } catch (err) {
       provider = "Deterministic rules (xKiro fallback)";
       event("status", "xKiro unavailable", "Continuing with deterministic tool loop.");
@@ -215,11 +194,7 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
   if (evaluated.size === 0) {
     await executeTool("evaluate_eligibility", { schemeIds: ranked.slice(0, 6).map((r) => r.schemeId) });
   }
-  const candidates = Array.from(
-    new Map(
-      [...ranked.filter((r) => r.status === "eligible"), ...ranked.slice(0, 4)].map((r) => [r.schemeId, r])
-    ).values()
-  ).slice(0, 10);
+  const candidates = ranked;
   const missingTop = candidates
     .filter((r) => !evaluated.has(r.schemeId))
     .map((r) => r.schemeId);
@@ -247,18 +222,80 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
       b.benefitAmountInr - a.benefitAmountInr
   );
   const good = matches.filter((m) => m.status !== "not-eligible");
+  const questions = Array.from(
+    new Set(good.slice(0, 10).flatMap((m) => m.missingInfo))
+  ).slice(0, 8);
+
+  if (llmPlanned && Date.now() - started < 48_000) {
+    try {
+      const goodLines = good
+        .map((r) => {
+          const s = SCHEME_BY_ID.get(r.schemeId)!;
+          return `${s.shortName} [${r.status}] — ${r.benefit}; open checks: ${r.missingInfo.join("; ") || "none"}`;
+        })
+        .join("\n");
+      const rejected = matches.filter((m) => m.status === "not-eligible");
+      const rejectedShort = rejected.map((r) => SCHEME_BY_ID.get(r.schemeId)!.shortName).join(", ");
+      const finalMessage = await callLlm(
+        [
+          { role: "system", content: SYSTEM_INSTRUCTION },
+          {
+            role: "user",
+            content: `Applicant: ${profile.name}, ${profile.state}. Deterministic engine results (authoritative):\n${goodLines || "No non-rejected schemes."}\nRejected schemes (never recommend these): ${rejectedShort || "none"}.\nReturn JSON with keys "summary" (2 sentences max) and "nextSteps" (array of 3 short strings). Only present the non-rejected schemes above as relevant. Mention verifying rules on official portals.`,
+          },
+        ],
+        { allowTools: false, jsonMode: true }
+      );
+      const rawText = (finalMessage.content ?? "")
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/, "")
+        .trim();
+      const parsed = JSON.parse(rawText.match(/\{[\s\S]*\}/)?.[0] ?? rawText) as {
+        summary?: unknown;
+        nextSteps?: unknown;
+      };
+      const candidateSummary = typeof parsed.summary === "string" ? parsed.summary.trim() : "";
+      const candidateSteps = Array.isArray(parsed.nextSteps)
+        ? parsed.nextSteps.filter((s): s is string => typeof s === "string").slice(0, 4)
+        : [];
+      const lower = candidateSummary.toLowerCase();
+      const rejectedNames = rejected
+        .flatMap((r) => {
+          const s = SCHEME_BY_ID.get(r.schemeId)!;
+          return [s.shortName.toLowerCase(), s.name.toLowerCase()];
+        })
+        .filter((n) => n.length > 5);
+      const goodNames = good.flatMap((r) => {
+        const s = SCHEME_BY_ID.get(r.schemeId)!;
+        return [s.shortName.toLowerCase(), s.name.toLowerCase()];
+      });
+      const mentionsRejected = rejectedNames.some((n) => lower.includes(n));
+      const mentionsGood = good.length === 0 || goodNames.some((n) => lower.includes(n));
+      if (candidateSummary && !mentionsRejected && mentionsGood) {
+        summary = candidateSummary;
+        nextSteps = candidateSteps;
+      } else {
+        event("status", "Summary fallback", "Using deterministic summary from tool results.");
+      }
+    } catch (err) {
+      event("status", "Summary fallback", "Using deterministic summary from tool results.");
+      console.error("xKiro summary error:", err instanceof Error ? err.message : err);
+    }
+  }
   if (!summary) summary = defaultSummary(profile, good);
   if (!nextSteps.length) {
     nextSteps = [
       good[0] ? `Start with ${good[0].schemeName}: gather ${good[0].documents.slice(0, 2).join(" and ")}.` : "Update your profile details and re-run the agent.",
-      "Verify current eligibility and deadlines on the official portal links below.",
+      questions.length
+        ? `Confirm ${questions.length} open verification detail${questions.length === 1 ? "" : "s"}, then re-run the agent to convert likely matches into firm decisions.`
+        : "All rule checks are resolved. Verify deadlines on the official portal links below.",
       "Track each application ID and keep digital copies of all uploaded documents.",
     ];
   }
   if (citations.size === 0) {
     matches.slice(0, 4).forEach((m) => {
       const s = SCHEME_BY_ID.get(m.schemeId)!;
-      citations.set(m.schemeId, { schemeName: s.shortName, url: s.officialUrl, label: s.officialSource });
+      citations.set(m.schemeId, { schemeName: s.shortName, url: s.officialUrl, label: s.officialSource, verifiedOn: s.verifiedOn });
     });
   }
 
@@ -268,6 +305,7 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
     matches,
     summary,
     nextSteps,
+    questions,
     citations: Array.from(citations.values()),
     toolsUsed: Array.from(new Set(toolsUsed)),
     provider,

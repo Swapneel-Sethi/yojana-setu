@@ -26,7 +26,8 @@ Rules you MUST follow:
 3. Run this sequence autonomously: first search_schemes, then evaluate_eligibility on the strongest candidates, then build_document_checklist and draft_application for the top matches, then verify_sources.
 4. Treat the applicant profile as facts provided by the user; do not assume unstated fields.
 5. Call verify_sources once before finishing, then stop calling tools.
-6. Be concise, practical, and honest about uncertainty. Always note that rules must be confirmed on official portals.`;
+6. Never describe a scheme with UNKNOWN rule checks as fully eligible. When missingInfo is returned, include the most important follow-up question in nextSteps.
+7. Each rule check has an ID and source. Be concise, practical, and honest about uncertainty. Always note that rules must be confirmed on official portals.`;
 
 export const TOOLS = [
   {

@@ -13,12 +13,12 @@ type Filter = "all" | "eligible" | "likely";
 
 const STATUS_META = {
   eligible: { label: "Eligible", color: "#003c33", bg: "#edfce9", border: "#c9e5c4" },
-  "likely-eligible": { label: "Likely", color: "#8a3b1f", bg: "#fff1ec", border: "#ffad9b" },
+  "likely-eligible": { label: "Needs verification", color: "#8a3b1f", bg: "#fff1ec", border: "#ffad9b" },
   "not-eligible": { label: "Not eligible", color: "#b30000", bg: "#f2f2f2", border: "#d9d9dd" },
 };
 
 function downloadPack(profile: AgentResponse["profile"], match: EligibilityResult) {
-  const content = buildApplicationPack(profile, match);
+  const content = buildApplicationPack(profile, match, new Date().toISOString());
   if (!content) return;
   const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -58,6 +58,7 @@ function SchemeRow({
               {meta.label}
             </span>
             <span className="mono-label text-[11px] text-body-muted">{match.score}% rule match</span>
+            <span className="mono-label text-[10px] text-body-muted">{match.level === "State" ? "State · Bihar" : "Central"}</span>
           </div>
           <h4 className="feature-heading mt-3 text-ink">{match.schemeName}</h4>
           <p className="text-sm text-body-muted mt-1">{match.benefit}</p>
@@ -80,14 +81,36 @@ function SchemeRow({
               >
                 {c.status === "pass" ? "✓" : c.status === "fail" ? "✕" : "?"}
               </span>
-              <span className="text-ink">
-                {c.label}
-                <span className="text-body-muted"> — {c.reason}</span>
+              <span className="text-ink min-w-0">
+                <span className="block">
+                  {c.label}
+                  <span className="text-body-muted"> — {c.reason}</span>
+                </span>
+                <span className="block mono-label text-[10px] text-body-muted mt-1 normal-case tracking-normal">
+                  Rule {c.ruleId} · verified {c.verifiedOn} ·{" "}
+                  <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 text-action-blue">
+                    official source ↗
+                  </a>
+                </span>
               </span>
             </li>
           ))}
         </ul>
       </details>
+
+      {match.status !== "not-eligible" && match.missingInfo.length > 0 && (
+        <div className="mt-4 border border-hairline bg-pale-blue px-4 py-3">
+          <p className="mono-label text-[11px] text-primary">Needs info · {match.missingInfo.length} open check{match.missingInfo.length === 1 ? "" : "s"}</p>
+          <ul className="mt-2 space-y-1.5">
+            {match.missingInfo.map((q, i) => (
+              <li key={i} className="flex items-start gap-2 text-[13px] text-ink leading-snug">
+                <span className="font-mono text-[#8a3b1f] shrink-0">?</span>
+                <span>{q}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {match.status !== "not-eligible" && (
         <div className="mt-5 pt-4 border-t border-hairline">
@@ -178,7 +201,7 @@ export default function ResultsPanel({ result, running }: Props) {
           {([
             ["all", `All (${matches.length})`],
             ["eligible", `Eligible (${matches.filter((m) => m.status === "eligible").length})`],
-            ["likely", `Likely (${matches.filter((m) => m.status === "likely-eligible").length})`],
+            ["likely", `Needs info (${matches.filter((m) => m.status === "likely-eligible").length})`],
           ] as [Filter, string][]).map(([id, label]) => (
             <button key={id} type="button" onClick={() => setFilter(id)} aria-pressed={filter === id} className="btn-pill-outline">
               {label}

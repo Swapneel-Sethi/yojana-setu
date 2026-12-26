@@ -133,6 +133,19 @@ export default function AgentConsole({ trace, running, result, error }: Props) {
               ))}
             </ol>
           </div>
+          {result.questions.length > 0 && (
+            <div>
+              <p className="mono-label text-[11px] text-white/55 mb-3">Open questions to verify ({result.questions.length})</p>
+              <ul className="border-t border-white/15">
+                {result.questions.map((q, i) => (
+                  <li key={i} className="flex gap-3 border-b border-white/15 py-2.5 text-sm text-white/80 leading-relaxed">
+                    <span className="mono-label text-[11px] text-coral-soft shrink-0">Q{i + 1}</span>
+                    <span>{q}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div>
             <p className="mono-label text-[11px] text-white/55 mb-3">Official sources cited</p>
             <div className="flex flex-wrap gap-2">
@@ -143,6 +156,7 @@ export default function AgentConsole({ trace, running, result, error }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-pill-outline-dark"
+                  title={c.verifiedOn ? `Rules verified ${c.verifiedOn}` : undefined}
                 >
                   {c.schemeName} ↗
                 </a>

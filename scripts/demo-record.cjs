@@ -8,8 +8,10 @@ const BASE_URL = process.env.DEMO_BASE_URL || 'https://yojana-setu-ebon.vercel.a
 const OUT_DIR = path.join(__dirname, '..', 'docs', 'recording');
 const SCENES = process.env.DEMO_SCENES
   ? process.env.DEMO_SCENES.split(',').map(Number)
-  : [22, 23, 22, 25, 13];
+  : [16, 20, 20, 24, 24, 16];
 const REHEARSE = process.argv.includes('--rehearse');
+const sceneTimes = [];
+const startedAt = Date.now();
 
 async function injectOverlays(page) {
   await page.evaluate(() => {
@@ -25,13 +27,10 @@ async function injectOverlays(page) {
     });
     const bar = document.createElement('div');
     bar.id = 'demo-subtitle';
-    bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:999998;text-align:center;padding:14px 28px;background:rgba(15,20,38,.88);color:#fff;font-family:Arial,sans-serif;font-size:19px;font-weight:600;letter-spacing:.2px;transition:opacity .3s;pointer-events:none;opacity:0';
+    bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:999998;text-align:center;padding:14px 28px;background:rgba(15,20,38,.9);color:#fff;font-family:Arial,sans-serif;font-size:19px;font-weight:600;letter-spacing:.2px;transition:opacity .3s;pointer-events:none;opacity:0';
     document.body.appendChild(bar);
   });
 }
-
-const sceneTimes = [];
-const startedAt = Date.now();
 
 async function showSubtitle(page, text) {
   if (text) sceneTimes.push(Date.now() - startedAt);
@@ -62,6 +61,33 @@ async function moveAndClick(page, selector, label, postDelay = 650) {
   return true;
 }
 
+async function setSelect(page, selector, value, label) {
+  const el = page.locator(selector).first();
+  await el.scrollIntoViewIfNeeded();
+  const box = await el.boundingBox();
+  if (box) {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+    await page.waitForTimeout(250);
+  }
+  await el.selectOption(value);
+  await page.waitForTimeout(350);
+  console.log(`Set ${label} -> ${value}`);
+}
+
+async function typeInto(page, selector, text, label) {
+  const el = page.locator(selector).first();
+  await el.scrollIntoViewIfNeeded();
+  const box = await el.boundingBox();
+  if (box) {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+    await page.waitForTimeout(250);
+  }
+  await el.fill('');
+  await el.pressSequentially(text, { delay: 45 });
+  await page.waitForTimeout(350);
+  console.log(`Typed ${label}: ${text}`);
+}
+
 async function ensureVisible(page, selector, label) {
   const ok = await page.locator(selector).first().isVisible().catch(() => false);
   console.log(`${ok ? 'OK  ' : 'FAIL'} ${label}: ${selector}`);
@@ -74,24 +100,13 @@ async function smoothScroll(page, top) {
 }
 
 async function waitAgentDone(page) {
-  await page.getByText('Action plan ready').first().waitFor({ timeout: 40000 });
-  await page.waitForTimeout(500);
-}
-
-async function typeSlowly(page, selector, text, label) {
-  const el = page.locator(selector).first();
-  await moveAndClick(page, selector, label, 200);
-  await el.fill('');
-  await el.pressSequentially(text, { delay: 45 });
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(400);
+  await page.getByText('Action plan ready').first().waitFor({ timeout: 50000 });
+  await page.waitForTimeout(600);
 }
 
 function waitRemaining(sceneSeconds, spentMs) {
   const ms = Math.max(0, sceneSeconds * 1000 - spentMs);
-  return pageWait(ms);
-}
-
-function pageWait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
@@ -117,7 +132,11 @@ function pageWait(ms) {
         ['summary:has-text("Rule checks")', 'Rule checks details'],
         ['button:has-text("Download action pack")', 'Download pack button'],
         ['a:has-text("Official portal")', 'Official portal link'],
-        ['#p-income', 'Income field'],
+        ['#p-ekycCompleted', 'PM-KISAN e-KYC field'],
+        ['#p-receivingPmkisan', 'Receiving PM-KISAN field'],
+        ['#p-district', 'District field'],
+        ['#p-crop', 'Crop field'],
+        ['#p-season', 'Season field'],
         ['button:has-text("Run autonomous agent")', 'Run button'],
         ['button:has-text("Sunita, 34")', 'Sunita demo button'],
       ];
@@ -148,11 +167,12 @@ function pageWait(ms) {
     await moveAndClick(page, 'summary:has-text("Inspect tool I/O")', 'Inspect tool I/O', 500);
     await waitRemaining(SCENES[1], Date.now() - t0);
 
-    // Scene 3 — user reviews results, checks a document, downloads pack
+    // Scene 3 — rule checks with IDs + sources, tick document, download pack
     t0 = Date.now();
-    await showSubtitle(page, 'Step 2 - Rule checks, document list, action pack');
+    await showSubtitle(page, 'Step 2 - Rule IDs, verified sources, needs-info, action pack');
     await smoothScroll(page, 920);
     await moveAndClick(page, 'summary:has-text("Rule checks")', 'Rule checks', 400);
+    await page.waitForTimeout(900);
     await moveAndClick(
       page,
       'section[aria-label="Matched schemes and action plan"] input[type="checkbox"]',
@@ -162,24 +182,34 @@ function pageWait(ms) {
     await moveAndClick(page, 'button:has-text("Download action pack")', 'Download action pack', 600);
     await waitRemaining(SCENES[2], Date.now() - t0);
 
-    // Scene 4 — user edits income, re-runs, then switches to Sunita
+    // Scene 4 — confirm missing details so UNKNOWN flips to PASS
     t0 = Date.now();
-    await showSubtitle(page, 'Step 3 - Edit income and re-run the agent');
+    await showSubtitle(page, 'Step 3 - Confirm missing details; UNKNOWN becomes PASS');
     await smoothScroll(page, 0);
-    await typeSlowly(page, '#p-income', '90000', 'Annual income field');
+    await setSelect(page, '#p-receivingPmkisan', 'yes', 'Receiving PM-KISAN');
+    await setSelect(page, '#p-ekycCompleted', 'yes', 'PM-KISAN e-KYC');
+    await typeInto(page, '#p-district', 'Patna', 'District');
+    await setSelect(page, '#p-crop', 'Paddy', 'Crop');
+    await setSelect(page, '#p-season', 'Kharif', 'Season');
     await moveAndClick(page, 'button:has-text("Run autonomous agent")', 'Run autonomous agent', 500);
     await waitAgentDone(page);
-    await showSubtitle(page, 'Step 4 - Switch citizen; agent plans afresh');
+    await smoothScroll(page, 420);
+    await waitRemaining(SCENES[3], Date.now() - t0);
+
+    // Scene 5 — switch to Sunita; fresh plan + Vas Sthal rejection
+    t0 = Date.now();
+    await showSubtitle(page, 'Step 4 - Switch citizen; fresh plan + decisive rejection');
+    await smoothScroll(page, 0);
     await moveAndClick(page, 'button:has-text("Sunita, 34")', 'Sunita demo', 500);
     await waitAgentDone(page);
     await smoothScroll(page, 460);
-    await waitRemaining(SCENES[3], Date.now() - t0);
+    await waitRemaining(SCENES[4], Date.now() - t0);
 
-    // Scene 5 — verdict, citations, trust
+    // Scene 6 — verdict, citations, trust
     t0 = Date.now();
-    await showSubtitle(page, 'Step 5 - Cited sources, transparent verdict');
-    await smoothScroll(page, 760);
-    await page.waitForTimeout(Math.max(0, SCENES[4] * 1000 - 1500));
+    await showSubtitle(page, 'Step 5 - Deterministic audit, cited sources, reproducible');
+    await smoothScroll(page, 780);
+    await page.waitForTimeout(Math.max(0, SCENES[5] * 1000 - 1500));
     await showSubtitle(page, '');
   } catch (err) {
     console.error('DEMO ERROR:', err.message);
