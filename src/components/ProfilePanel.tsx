@@ -23,13 +23,13 @@ function Toggle({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-2 rounded-lg border border-line bg-paper/60 px-2.5 py-2 cursor-pointer">
-      <span className="text-xs font-medium text-ink leading-tight">{label}</span>
+    <label className="flex items-center justify-between gap-2 rounded-md border border-hairline bg-surface-2 px-2.5 py-2 cursor-pointer">
+      <span className="text-xs font-medium text-ink-muted leading-tight">{label}</span>
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 accent-[#233A7E] cursor-pointer shrink-0"
+        className="h-4 w-4 accent-[#5E6AD2] cursor-pointer shrink-0"
       />
     </label>
   );
@@ -51,10 +51,12 @@ export default function ProfilePanel({
     <section aria-label="Applicant profile" className="card p-4 sm:p-5 flex flex-col gap-4">
       <div>
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-bold tracking-wide uppercase text-indigo">1 · Profile</h2>
-          <span className="chip bg-indigo-soft text-indigo border-[#d2dcf5]">Local only</span>
+          <h2 className="eyebrow">1 · Profile</h2>
+          <span className="chip">Local only</span>
         </div>
-        <p className="text-xs text-muted mt-1">Pick a demo citizen or edit any field. Agent reasons over these facts only.</p>
+        <p className="text-xs text-ink-subtle mt-1.5 leading-relaxed">
+          Pick a demo citizen or edit any field. Agent reasons over these facts only.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-2">
@@ -66,24 +68,26 @@ export default function ProfilePanel({
               type="button"
               onClick={() => onSelectDemo(demo.id)}
               aria-pressed={active}
-              className={`text-left rounded-xl border px-3 py-2.5 transition-all ${
+              className={`text-left rounded-lg border px-3 py-2.5 transition-colors ${
                 active
-                  ? "border-indigo bg-indigo-soft/70 shadow-sm"
-                  : "border-line bg-surface hover:border-[#c9c2b3] hover:bg-paper/50"
+                  ? "border-hairline-strong bg-surface-2"
+                  : "border-hairline bg-surface-1 hover:bg-surface-2"
               }`}
             >
               <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: demo.accent }} />
-                <span className="text-sm font-bold text-ink">{demo.title}</span>
-                {active && <span className="chip bg-indigo text-white ml-auto">Selected</span>}
+                <span
+                  className={`h-1.5 w-1.5 rounded-full shrink-0 ${active ? "bg-primary" : "bg-ink-tertiary"}`}
+                />
+                <span className="text-sm font-medium text-ink track-card">{demo.title}</span>
+                {active && <span className="chip ml-auto !text-[11px] text-ink">Selected</span>}
               </div>
-              <p className="text-[11px] text-muted mt-0.5 pl-4.5">{demo.subtitle}</p>
+              <p className="text-[11px] text-ink-subtle mt-0.5 pl-3.5">{demo.subtitle}</p>
             </button>
           );
         })}
       </div>
 
-      <div className="border-t border-line pt-3 space-y-3">
+      <div className="border-t border-hairline pt-3 space-y-3">
         <div className="grid grid-cols-2 gap-2.5">
           <div className="col-span-2">
             <label className="label" htmlFor="p-name">Name</label>
@@ -166,11 +170,11 @@ export default function ProfilePanel({
         type="button"
         onClick={onRun}
         disabled={running}
-        className="btn-primary w-full py-3 text-sm"
+        className="btn-primary w-full py-2.5 text-sm"
       >
         {running ? (
           <>
-            <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
             Agent working…
           </>
         ) : (

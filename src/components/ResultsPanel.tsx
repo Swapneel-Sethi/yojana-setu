@@ -10,10 +10,10 @@ interface Props {
 }
 
 const STATUS_META = {
-  eligible: { label: "Eligible", cls: "bg-sage-soft text-sage border-[#c8e2d4]" },
-  "likely-eligible": { label: "Likely eligible", cls: "bg-[#fcf0e6] text-saffron border-[#f2d6c0]" },
-  "not-eligible": { label: "Not eligible", cls: "bg-rose-soft text-rose border-[#f0cdd5]" },
-};
+  eligible: { label: "Eligible", cls: "text-success border-[#1d4d2b]", bar: "#27a644" },
+  "likely-eligible": { label: "Likely eligible", cls: "text-primary-hover border-[#3a4183]", bar: "#5e6ad2" },
+  "not-eligible": { label: "Not eligible", cls: "text-ink-subtle border-hairline-strong", bar: "#3e3e44" },
+} as const;
 
 function downloadPack(profile: AgentResponse["profile"], match: EligibilityResult) {
   const content = buildApplicationPack(profile, match);
@@ -42,40 +42,31 @@ function SchemeCard({
   const docsDone = match.documents.filter((_, i) => checked.has(`${match.schemeId}:${i}`)).length;
 
   return (
-    <article className="rounded-xl border border-line bg-surface p-3.5 transition-shadow hover:shadow-md">
+    <article className="rounded-xl border border-hairline bg-surface-1 p-3.5 transition-colors hover:border-hairline-strong">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className={`chip border ${meta.cls}`}>{meta.label}</span>
-            <span className="font-mono text-[11px] font-bold text-indigo">{match.score}% match</span>
+            <span className="font-mono text-[11px] font-bold text-ink-subtle">{match.score}% match</span>
           </div>
-          <h4 className="text-sm font-bold text-ink mt-1.5 leading-snug">{match.schemeName}</h4>
-          <p className="text-[11px] text-saffron font-semibold mt-0.5">{match.benefit}</p>
+          <h4 className="text-sm font-semibold text-ink mt-1.5 leading-snug track-card">{match.schemeName}</h4>
+          <p className="text-[11px] text-ink-subtle font-medium mt-0.5">{match.benefit}</p>
         </div>
         <div
-          className="shrink-0 h-10 w-10 rounded-full flex items-center justify-center font-mono text-xs font-bold border-2"
-          style={{
-            borderColor: match.status === "eligible" ? "#256B4D" : match.status === "likely-eligible" ? "#C2570E" : "#A8324A",
-            color: match.status === "eligible" ? "#256B4D" : match.status === "likely-eligible" ? "#C2570E" : "#A8324A",
-          }}
+          className="shrink-0 h-10 w-10 rounded-full flex items-center justify-center font-mono text-xs font-bold border"
+          style={{ borderColor: meta.bar, color: meta.bar }}
           aria-label={`${match.score} percent rule match`}
         >
           {match.score}
         </div>
       </div>
 
-      <div className="h-1.5 w-full rounded-full bg-paper overflow-hidden mt-3" aria-hidden>
-        <div
-          className="h-full rounded-full"
-          style={{
-            width: `${match.score}%`,
-            background: match.status === "eligible" ? "#256B4D" : match.status === "likely-eligible" ? "#E8792B" : "#A8324A",
-          }}
-        />
+      <div className="h-1 w-full rounded-full bg-surface-3 overflow-hidden mt-3" aria-hidden>
+        <div className="h-full rounded-full" style={{ width: `${match.score}%`, background: meta.bar }} />
       </div>
 
       <details className="mt-2.5 group">
-        <summary className="text-[11px] font-semibold text-indigo cursor-pointer select-none">
+        <summary className="text-[11px] font-medium text-primary-hover cursor-pointer select-none">
           Rule checks ({match.passed} pass · {match.failed} fail · {match.unknown} unknown)
         </summary>
         <ul className="mt-2 space-y-1.5">
@@ -83,14 +74,14 @@ function SchemeCard({
             <li key={i} className="flex items-start gap-2 text-[11px] leading-snug">
               <span
                 className={`font-mono font-bold shrink-0 ${
-                  c.status === "pass" ? "text-sage" : c.status === "fail" ? "text-rose" : "text-saffron"
+                  c.status === "pass" ? "text-success" : c.status === "fail" ? "text-danger" : "text-ink-tertiary"
                 }`}
               >
                 {c.status === "pass" ? "✓" : c.status === "fail" ? "✕" : "?"}
               </span>
-              <span className="text-ink">
+              <span className="text-ink-muted">
                 {c.label}
-                <span className="text-muted"> — {c.reason}</span>
+                <span className="text-ink-tertiary"> — {c.reason}</span>
               </span>
             </li>
           ))}
@@ -98,13 +89,13 @@ function SchemeCard({
       </details>
 
       {match.status !== "not-eligible" && (
-        <div className="mt-3 pt-2.5 border-t border-line">
+        <div className="mt-3 pt-2.5 border-t border-hairline">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-bold text-indigo uppercase tracking-wide">
+            <p className="eyebrow !text-[10px]">
               Document checklist ({docsDone}/{match.documents.length})
             </p>
             {match.missingDocuments.length > 0 && (
-              <span className="chip bg-rose-soft text-rose border-[#f0cdd5] text-[10px]">
+              <span className="chip !text-[10px] text-ink-subtle">
                 {match.missingDocuments.length} to gather
               </span>
             )}
@@ -115,14 +106,14 @@ function SchemeCard({
               const isChecked = checked.has(key);
               return (
                 <li key={key}>
-                  <label className="flex items-start gap-2 text-[11px] text-ink cursor-pointer py-0.5">
+                  <label className="flex items-start gap-2 text-[11px] text-ink-muted cursor-pointer py-0.5">
                     <input
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => onToggle(key)}
-                      className="mt-0.5 h-3.5 w-3.5 accent-[#233A7E] shrink-0"
+                      className="mt-0.5 h-3.5 w-3.5 accent-[#5E6AD2] shrink-0"
                     />
-                    <span className={isChecked ? "line-through text-muted" : ""}>{doc}</span>
+                    <span className={isChecked ? "line-through text-ink-tertiary" : ""}>{doc}</span>
                   </label>
                 </li>
               );
@@ -132,7 +123,7 @@ function SchemeCard({
             <button
               type="button"
               onClick={() => downloadPack(profile, match)}
-              className="btn-secondary text-[11px] px-2.5 py-1.5"
+              className="btn-secondary !text-[11px] !px-2.5 !py-1.5"
             >
               Download action pack
             </button>
@@ -140,7 +131,7 @@ function SchemeCard({
               href={match.officialUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-secondary text-[11px] px-2.5 py-1.5"
+              className="btn-secondary !text-[11px] !px-2.5 !py-1.5"
             >
               Official portal ↗
             </a>
@@ -172,23 +163,23 @@ export default function ResultsPanel({ result, running }: Props) {
     <section aria-label="Matched schemes and action plan" className="card p-4 sm:p-5 flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-bold tracking-wide uppercase text-indigo">3 · Action Plan</h2>
-          <p className="text-xs text-muted mt-0.5">Ranked by rule fit and documented benefit</p>
+          <h2 className="eyebrow">3 · Action Plan</h2>
+          <p className="text-xs text-ink-subtle mt-1">Ranked by rule fit and documented benefit</p>
         </div>
         {result && (
-          <span className="chip bg-sage-soft text-sage border-[#c8e2d4]">
+          <span className="chip font-mono !text-[11px]">
             {good.length} match{good.length === 1 ? "" : "es"}
           </span>
         )}
       </div>
 
       {!result && !running && (
-        <div className="rounded-xl border border-dashed border-[#cfc8b8] bg-paper/50 p-5 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-indigo-soft text-indigo font-mono text-lg font-bold">
+        <div className="rounded-xl border border-hairline bg-surface-2 p-5 text-center">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-surface-3 border border-hairline text-ink-subtle font-mono text-lg font-bold">
             03
           </div>
-          <p className="text-sm font-semibold text-ink">No action plan yet</p>
-          <p className="text-xs text-muted mt-1 leading-relaxed">
+          <p className="text-sm font-medium text-ink">No action plan yet</p>
+          <p className="text-xs text-ink-subtle mt-1 leading-relaxed">
             Run the agent to see ranked schemes, exact rule checks, document checklists and ready-to-download application packs.
           </p>
         </div>
@@ -197,7 +188,7 @@ export default function ResultsPanel({ result, running }: Props) {
       {running && !result && (
         <div className="space-y-2" aria-hidden>
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-28 rounded-xl bg-paper/70 border border-line animate-pulse" />
+            <div key={i} className="h-28 rounded-xl bg-surface-2 border border-hairline animate-pulse" />
           ))}
         </div>
       )}
@@ -211,7 +202,7 @@ export default function ResultsPanel({ result, running }: Props) {
       )}
 
       {result && (
-        <p className="text-[10px] text-muted leading-relaxed border-t border-line pt-2.5">
+        <p className="text-[10px] text-ink-tertiary leading-relaxed border-t border-hairline pt-2.5">
           Curated reference rules for demonstration. Government criteria and income caps change; always verify on the linked official portal before applying.
         </p>
       )}

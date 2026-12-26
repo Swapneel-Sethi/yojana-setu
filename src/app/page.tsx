@@ -92,65 +92,58 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="bg-[#151C31] text-white grid-paper border-b-4 border-[#E8792B]">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8792B] text-[#151C31] font-mono font-black text-sm shadow-lg">
-                YS
-              </div>
-              <div>
-                <div className="text-lg font-bold tracking-tight leading-none">Yojana Setu</div>
-                <div className="text-[11px] text-white/65 mt-1">Autonomous public benefit agent</div>
-              </div>
+      <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/85 backdrop-blur">
+        <div className="mx-auto max-w-[1280px] px-6 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-primary text-white font-mono text-[10px] font-bold">
+              YS
             </div>
-            <div className="flex items-center gap-2 sm:gap-3">
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium text-white/90">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#E8792B]" />
-                AI Agent Hackathon 2026
-              </span>
-              <a
-                href="https://github.com/Swapneel-Sethi/yojana-setu"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10 transition-colors"
-              >
-                GitHub ↗
-              </a>
-            </div>
+            <span className="text-[15px] font-semibold track-card truncate">Yojana Setu</span>
           </div>
-
-          <div className="mt-7 mb-6 max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[11px] font-semibold text-[#ffd2b0] mb-3">
-              OPEN INNOVATION · REAL TOOL USE · CITED RULES
-            </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.12]">
-              Stop guessing which government schemes you qualify for.
-            </h1>
-            <p className="text-sm sm:text-base text-white/75 mt-3 leading-relaxed max-w-2xl">
-              Yojana Setu is an autonomous AI agent. It reads a citizen profile, discovers welfare schemes,
-              checks published eligibility rules, estimates benefits, gathers documents, drafts the official
-              application plan, and cites every source.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pb-5">
-            {[
-              { value: String(SCHEMES.length), label: "Schemes indexed" },
-              { value: "6", label: "Agent tools" },
-              { value: "100%", label: "Rules cited" },
-              { value: "0", label: "Sign-up needed" },
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-xl border border-white/15 bg-white/[0.07] px-3.5 py-2.5">
-                <div className="font-mono text-xl font-bold text-[#ffd2b0]">{stat.value}</div>
-                <div className="text-[11px] text-white/65 mt-0.5">{stat.label}</div>
-              </div>
-            ))}
+          <div className="flex items-center gap-2">
+            <span className="chip hidden sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-success" />
+              AI Agent Hackathon 2026
+            </span>
+            <a
+              href="https://github.com/Swapneel-Sethi/yojana-setu"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary !px-3 !py-1.5 text-xs"
+            >
+              GitHub ↗
+            </a>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-6">
+      <section className="mx-auto w-full max-w-[1280px] px-6 pt-16 pb-12">
+        <p className="eyebrow">Open innovation · Real tool use · Cited rules</p>
+        <h1 className="mt-4 max-w-3xl text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.10] track-display">
+          Stop guessing which government schemes you qualify for.
+        </h1>
+        <p className="mt-4 max-w-2xl text-lg leading-[1.5] text-ink-muted -tracking-[0.1px]">
+          Yojana Setu is an autonomous AI agent. It reads a citizen profile, discovers welfare schemes,
+          checks published eligibility rules, estimates benefits, gathers documents, drafts the official
+          application plan, and cites every source.
+        </p>
+
+        <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[
+            { value: String(SCHEMES.length), label: "Schemes indexed" },
+            { value: "6", label: "Agent tools" },
+            { value: "100%", label: "Rules cited" },
+            { value: "0", label: "Sign-up needed" },
+          ].map((stat) => (
+            <div key={stat.label} className="card px-4 py-3">
+              <div className="text-[22px] font-semibold track-card">{stat.value}</div>
+              <div className="text-xs text-ink-subtle mt-0.5">{stat.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <main className="mx-auto w-full max-w-[1280px] flex-1 px-6 pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)_390px] gap-4 items-start">
           <ProfilePanel
             profile={profile}
@@ -165,8 +158,8 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="border-t border-line bg-surface/70">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+      <footer className="border-t border-hairline">
+        <div className="mx-auto max-w-[1280px] px-8 py-16 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-subtle">
           <span>Yojana Setu · Built for AI Agent Hackathon 2026 by Cosmicraft Labs</span>
           <span>Reference rules only — always confirm eligibility on official government portals.</span>
         </div>

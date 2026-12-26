@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Yojana Setu — Autonomous Public Benefit Agent",
   description:
-    "An autonomous AI agent that reads your profile, checks Indian welfare scheme rules, gathers documents, and drafts an verified application plan.",
+    "An autonomous AI agent that reads your profile, checks Indian welfare scheme rules, gathers documents, and drafts a verified application plan.",
   openGraph: {
     title: "Yojana Setu — Autonomous Public Benefit Agent",
     description: "From profile to verified application plan, autonomously.",
@@ -23,10 +23,14 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#010102",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen bg-canvas text-ink antialiased">{children}</body>
     </html>
   );
 }
