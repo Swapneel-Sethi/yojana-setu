@@ -125,6 +125,8 @@ s = slide(INK)
 import random
 random.seed(42)
 PIXEL_FONT = {
+    "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+    "Y": ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
     "S": ["01110", "10001", "10000", "01110", "00001", "10001", "01110"],
     "W": ["10001", "10001", "10001", "10101", "10101", "10101", "01010"],
     "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
@@ -138,8 +140,8 @@ PIXEL_FONT = {
 }
 PITCH = 0.088
 CELL = 0.064
-for li, word in enumerate(["SWAPNEEL", "SETHI"]):
-    y0 = 0.85 + li * 0.92
+for li, word in enumerate(["BY", "SWAPNEEL", "SETHI"]):
+    y0 = 0.70 + li * 0.92
     for ci, ch in enumerate(word):
         glyph = PIXEL_FONT[ch]
         for gy in range(7):
@@ -152,8 +154,9 @@ text(s, 0.6, 1.35, 8.2, 1.9, "YOJANA\nSETU", size=76, color=WHITE, font=DISPLAY,
 text(s, 0.6, 3.55, 7.8, 0.9, "Autonomous public benefit agent", size=28, color=WHITE, font=DISPLAY)
 text(s, 0.6, 4.35, 7.6, 1.1, "Welfare benefits, decoded and acted upon.\nDeterministic eligibility · cited sources · ready application packs.", size=16, color=RGBColor(0xC9, 0xD4, 0xCF), spacing=1.25)
 box(s, 0.6, 5.75, 1.1, 0.07, fill=CORAL)
-text(s, 0.6, 6.0, 8, 0.5, "TEAM IMPERIAL X", size=15, color=WHITE, mono=True)
-text(s, 0.6, 6.45, 8, 0.4, "yojana-setu-ebon.vercel.app", size=13, color=CORAL_SOFT, mono=True)
+text(s, 0.6, 5.95, 8, 0.5, "TEAM IMPERIAL X", size=15, color=WHITE, mono=True)
+text(s, 0.6, 6.32, 8, 0.4, "By Swapneel Sethi", size=15, color=WHITE, font=DISPLAY)
+text(s, 0.6, 6.68, 8, 0.4, "yojana-setu-ebon.vercel.app", size=13, color=CORAL_SOFT, mono=True)
 
 # 2 — Problem
 s = slide()
@@ -353,5 +356,6 @@ footer(s, 11, dark=True)
 
 prs.save(str(OUT))
 prs.save(str(REPO_OUT))
+prs.save(str(Path.home() / "Downloads" / "Yojana-Setu_IMPERIAL-X_FINAL.pptx"))
 print(f"Saved {OUT} ({OUT.stat().st_size/1024:.0f} KB, {len(prs.slides.__iter__.__self__._sldIdLst)} slides)")
 print(f"Saved {REPO_OUT}")
