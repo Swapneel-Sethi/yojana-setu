@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import AgentConsole from "@/components/AgentConsole";
+import AsciiHeadline from "@/components/AsciiHeadline";
 import ProfilePanel from "@/components/ProfilePanel";
 import ResultsPanel from "@/components/ResultsPanel";
 import { DEMO_PROFILES } from "@/lib/demo";
@@ -189,9 +190,7 @@ export default function Home() {
         <section className="mx-auto max-w-[1440px] px-6 sm:px-10 pt-20 pb-16 sm:pt-28 sm:pb-24">
           <div className="max-w-5xl">
             <p className="mono-label text-slate mb-7">Autonomous public benefit agent</p>
-            <h1 className="display-hero text-primary">
-              Welfare benefits, decoded and acted upon.
-            </h1>
+            <AsciiHeadline />
             <p className="body-large text-body-muted mt-8 max-w-2xl leading-relaxed">
               Millions qualify for government schemes and never receive them. Yojana Setu reads a citizen profile,
               evaluates published eligibility rules, gathers documents, drafts the application path, and cites every official source.
