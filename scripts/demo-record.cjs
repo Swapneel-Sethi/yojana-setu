@@ -101,7 +101,10 @@ async function smoothScroll(page, top) {
 
 async function waitAgentDone(page) {
   await page.waitForTimeout(400);
-  await page.getByText('Action plan ready').first().waitFor({ timeout: 50000 });
+  await page
+    .locator('section[aria-label="Agent execution console"]')
+    .getByText('Action plan ready', { exact: true })
+    .waitFor({ timeout: 50000 });
   await page.waitForTimeout(600);
 }
 

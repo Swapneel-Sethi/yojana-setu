@@ -197,7 +197,7 @@ export default function ResultsPanel({ result, running }: Props) {
           <h2 className="feature-heading">Ranked outcomes.</h2>
           <div>
             {result && <span className="mono-label text-[11px] text-deep-green">{good.length} qualifying schemes</span>}
-            {result && <p className="mono-label text-[10px] text-body-muted mt-1">Rule IDs · verified 2026-12-26 · official sources</p>}
+            {result && <p className="mono-label text-[10px] text-body-muted mt-1">Verified 2026-12-26 · rule IDs + sources</p>}
           </div>
         </div>
         <div className="flex flex-wrap gap-2 mt-5" role="group" aria-label="Filter results by eligibility">

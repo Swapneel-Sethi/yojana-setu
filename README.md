@@ -12,7 +12,7 @@
 
 ## Design system
 
-The UI is rebuilt end to end on the **cohere.com** `DESIGN.md` template from [OpenDesignMD](https://opendesignmd.com/designs/cohere.com/) (MIT licensed; full spec stored at `docs/DESIGN.md`): white editorial canvas, deep green-black (`#003c33`) feature bands, near-black (`#17171c`) agent-console card, soft-stone (`#eeece7`) product surfaces, Space Grotesk display type with Inter UI text and IBM Plex Mono technical labels, pill CTAs, hairline rules, thin-line geometric icons, and rule-separated research tables.
+The UI is rebuilt end to end on the **cohere.com** `DESIGN.md` template from [OpenDesignMD](https://opendesignmd.com/designs/cohere.com/) (MIT licensed; full spec stored at `docs/DESIGN.md`): white editorial canvas, deep green-black (`#003c33`) feature bands, near-black (`#17171c`) agent-console card, soft-stone (`#eeece7`) product surfaces, Space Grotesk display type with Inter UI text and IBM Plex Mono technical labels, pill CTAs, hairline rules, thin-line geometric icons, and rule-separated research tables. The hero uses an honest two-card product-media composition built from real tool names and rule IDs (no stock photography), and the console shows a hairline coral progress indicator during runs.
 
 ---
 

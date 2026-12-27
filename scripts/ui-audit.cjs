@@ -19,7 +19,10 @@ const path = require("path");
     console.log(name, JSON.stringify(metrics));
     await p.screenshot({ path: path.join(out, `audit2-${name}-hero.png`) });
     await p.locator('button:has-text("Ramesh, 42")').click();
-    await p.getByText("Action plan ready").first().waitFor({ timeout: 70000 });
+    await p
+      .locator('section[aria-label="Agent execution console"]')
+      .getByText("Action plan ready", { exact: true })
+      .waitFor({ timeout: 70000 });
     await p.waitForTimeout(600);
     for (const section of ["workspace", "method", "catalogue"]) {
       await p.evaluate((id) => document.getElementById(id).scrollIntoView({ block: "start" }), section);
