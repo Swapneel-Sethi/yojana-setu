@@ -121,14 +121,32 @@ def header(s, kicker, title, sub=None):
 
 # 1 — Title (dark, matrix motif)
 s = slide(INK)
-# decorative green cell grid, right side
+# Green pixel-cell name, right side (5x7 bitmap letters)
 import random
 random.seed(42)
-for gy in range(9):
-    for gx in range(14):
-        if random.random() < 0.42:
-            c = GREEN_BRIGHT if random.random() < 0.18 else GREEN_CELL
-            box(s, 9.1 + gx * 0.30, 0.7 + gy * 0.30, 0.20, 0.20, fill=c)
+PIXEL_FONT = {
+    "S": ["01110", "10001", "10000", "01110", "00001", "10001", "01110"],
+    "W": ["10001", "10001", "10001", "10101", "10101", "10101", "01010"],
+    "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+    "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+    "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+    "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+    "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+    "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+    "H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+    "I": ["01110", "00100", "00100", "00100", "00100", "00100", "01110"],
+}
+PITCH = 0.088
+CELL = 0.064
+for li, word in enumerate(["SWAPNEEL", "SETHI"]):
+    y0 = 0.85 + li * 0.92
+    for ci, ch in enumerate(word):
+        glyph = PIXEL_FONT[ch]
+        for gy in range(7):
+            for gx in range(5):
+                if glyph[gy][gx] == "1":
+                    c = GREEN_BRIGHT if random.random() < 0.16 else GREEN_CELL
+                    box(s, 8.85 + (ci * 6 + gx) * PITCH, y0 + gy * PITCH, CELL, CELL, fill=c)
 label(s, 0.6, 0.55, "AI Agent Hackathon 2026  ·  Cosmicraft Labs  ·  Open Innovation", color=CORAL_SOFT)
 text(s, 0.6, 1.35, 8.2, 1.9, "YOJANA\nSETU", size=76, color=WHITE, font=DISPLAY, spacing=0.95)
 text(s, 0.6, 3.55, 7.8, 0.9, "Autonomous public benefit agent", size=28, color=WHITE, font=DISPLAY)
