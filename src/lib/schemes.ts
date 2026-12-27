@@ -91,13 +91,13 @@ export const SCHEMES: Scheme[] = [
     benefitAmountInr: 500000,
     description:
       "Cashless secondary and tertiary hospital care for economically vulnerable families identified via SECC and state lists.",
-    officialUrl: "https://pmjay.gov.in/",
-    officialSource: "pmjay.gov.in / beneficiary search (curated 2025-26 rules)",
+    officialUrl: "https://beneficiary.nha.gov.in/",
+    officialSource: "National Health Authority — Beneficiary Portal (beneficiary.nha.gov.in)",
     verifiedOn: VERIFIED,
     tags: ["health", "insurance", "ews", "family"],
     documents: ["Aadhaar card or ration card", "Family ID from SECC / state beneficiary list", "Mobile number for OTP verification"],
     applicationSteps: [
-      "Check eligibility by name, ration card, or mobile on pmjay.gov.in / Ayushman App.",
+      "Check eligibility by mobile number on beneficiary.nha.gov.in or the Ayushman App.",
       "If listed, generate the Ayushman card at an empanelled hospital or CSC.",
       "Verify hospital empanelment before treatment to ensure cashless claim.",
     ],
@@ -117,8 +117,8 @@ export const SCHEMES: Scheme[] = [
     benefitAmountInr: 120000,
     description:
       "Assistance to construct a pucca house for rural households with no pucca house or living in kutcha housing, selected through SECC/PMAY-G lists.",
-    officialUrl: "https://pmayg.nic.in/",
-    officialSource: "pmayg.nic.in (curated 2025-26 rules)",
+    officialUrl: "https://pmayg.dord.gov.in/",
+    officialSource: "pmayg.dord.gov.in — Ministry of Rural Development (current portal)",
     verifiedOn: VERIFIED,
     tags: ["housing", "rural", "ews", "construction"],
     documents: [
@@ -129,7 +129,7 @@ export const SCHEMES: Scheme[] = [
       "Job card under MGNREGA (if available)",
     ],
     applicationSteps: [
-      "Verify your name in the SECC / PMAY-G permanent wait list at the Gram Panchayat or pmayg.nic.in.",
+      "Verify your name in the SECC / PMAY-G permanent wait list at the Gram Panchayat or pmayg.dord.gov.in.",
       "Submit house type, land, and bank details to the Gram Panchayat / Block office.",
       "On sanction, open a dedicated PMAY-G bank account and follow the geo-tagged construction stages.",
     ],
@@ -219,13 +219,13 @@ export const SCHEMES: Scheme[] = [
     benefitAmountInr: 1600,
     description:
       "Free deposit-free LPG connection to adult women from BPL / economically disadvantaged households with no existing LPG connection.",
-    officialUrl: "https://pmuyojana.gov.in/",
-    officialSource: "pmuyojana.gov.in (curated 2025-26 rules)",
+    officialUrl: "https://www.pmuy.gov.in/",
+    officialSource: "pmuy.gov.in — Ministry of Petroleum & Natural Gas",
     verifiedOn: VERIFIED,
     tags: ["women", "lpg", "health", "bpl"],
     documents: ["Aadhaar card of adult woman applicant", "Ration card / SECC or BPL family proof", "Bank account details", "Address proof"],
     applicationSteps: [
-      "Apply at your nearest LPG distributorship or through the PM Ujjwala 2.0 portal / CSC.",
+      "Apply at your nearest LPG distributorship or through pmuy.gov.in / a CSC.",
       "Submit Aadhaar, family income/BPL proof, and declare no existing LPG connection in the household.",
       "Complete the installer verification and receive the free connection, refill, and stove.",
     ],
@@ -255,8 +255,8 @@ export const SCHEMES: Scheme[] = [
     benefit: "Guaranteed monthly pension of ₹1,000–₹5,000 after age 60",
     description:
       "Defined-contribution pension for unorganised sector citizens aged 18–40 with a savings bank account.",
-    officialUrl: "https://www.npscra.nsdl.co.in/scheme-details.php",
-    officialSource: "npscra.nsdl.co.in (curated 2025-26 rules)",
+    officialUrl: "https://pfrda.org.in/schemes/atal-pension-yojana-apy",
+    officialSource: "PFRDA — Atal Pension Yojana (official regulator)",
     verifiedOn: VERIFIED,
     tags: ["pension", "unorganised", "savings"],
     documents: ["Aadhaar card", "Savings bank account", "Mobile number for OTP", "Nominee details"],
@@ -389,9 +389,9 @@ export const SCHEMES: Scheme[] = [
     benefit: "Term loan ₹10 lakh to ₹1 crore for greenfield enterprises",
     benefitAmountInr: 1000000,
     description:
-      "Bank credit for SC/ST or women entrepreneurs starting a new greenfield manufacturing, services, or trading enterprise.",
-    officialUrl: "https://www.standupindia.in/",
-    officialSource: "standupindia.in (curated 2025-26 rules)",
+      "Bank credit for SC/ST or women entrepreneurs starting a new greenfield enterprise. The original scheme period ran up to 31 March 2025; confirm current availability with your bank or the Stand-Up Mitra portal.",
+    officialUrl: "https://standupmitra.in/",
+    officialSource: "standupmitra.in — SIDBI / Department of Financial Services",
     verifiedOn: VERIFIED,
     tags: ["business", "women", "sc-st", "loan"],
     documents: [
@@ -402,7 +402,7 @@ export const SCHEMES: Scheme[] = [
       "Bank statement and collateral details (if any)",
     ],
     applicationSteps: [
-      "Check eligibility and register on standupindia.in or at a public sector bank branch.",
+      "Confirm current scheme availability with a scheduled commercial bank branch, then register on standupmitra.in if active.",
       "Submit a project report showing the investment and employment plan.",
       "Complete bank appraisal and sanction; at least 75% of the loan is term loan.",
     ],

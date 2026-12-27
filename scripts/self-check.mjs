@@ -28,8 +28,17 @@ const health = await getJson("/api/health");
 assert.equal(health.status, "ok");
 assert.equal(health.schemesIndexed, 18);
 
-const { demoProfiles } = await getJson("/api/schemes");
+const catalogue = await getJson("/api/schemes");
+const { demoProfiles } = catalogue;
 assert.equal(demoProfiles.length, 3);
+const deadDomains = ["standupindia.in", "pmayg.nic.in", "pmuyojana.gov.in", "npscra.nsdl.co.in", "pmjay.gov.in"];
+for (const s of catalogue.schemes) {
+  assert.ok(
+    !deadDomains.some((d) => s.officialUrl.includes(d)),
+    `${s.id}: obsolete official portal ${s.officialUrl}`
+  );
+}
+console.log(`PASS catalogue links: ${catalogue.schemes.length} schemes, no obsolete portals`);
 
 const expected = {
   ramesh: ["pm-kisan", "pmay-g", "kcc", "pmjay", "eshram", "pmfby", "visvas", "bihar-balika-cycle", "bihar-balika-poshak", "bihar-kanya-utthan"],

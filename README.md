@@ -66,7 +66,7 @@ The UI is rebuilt end to end on the **cohere.com** `DESIGN.md` template from [Op
 
 ### Trust and safety
 
-- Rules are **curated reference rules** with official portal links and a verified date (`2026-12-26`), not legal advice.
+- Rules are **curated reference rules** with official portal links and a verified date (`2026-12-26`), not legal advice. Official portal URLs were re-checked on 2026-12-27 after several 2026 migrations (PMAY-G → `pmayg.dord.gov.in`, PMUY → `pmuy.gov.in`, APY → `pfrda.org.in`, Stand-Up India → `standupmitra.in`, PM-JAY → `beneficiary.nha.gov.in`). `npm run check` guards against obsolete portal domains.
 - The UI and generated application packs remind users to verify current criteria and deadlines on official portals.
 - Profile input is validated and clamped at the API boundary (`parseProfile`).
 - Eligibility checks are deterministic; the LLM cannot invent a scheme rule or benefit amount.
