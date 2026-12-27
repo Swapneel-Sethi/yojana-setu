@@ -43,7 +43,8 @@ export default function AgentConsole({ trace, running, result, error }: Props) {
   }, [trace.length]);
 
   return (
-    <section aria-label="Agent execution console" className="agent-console-card flex flex-col gap-6">
+    <section aria-label="Agent execution console" className="agent-console-card relative overflow-hidden flex flex-col gap-6">
+      <div aria-hidden className={`absolute inset-x-0 top-0 h-0.5 ${running ? "bg-coral" : "bg-transparent"}`} />
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/15 pb-5">
         <div>
           <p className="mono-label text-[11px] text-white/55">02 / Execution console</p>

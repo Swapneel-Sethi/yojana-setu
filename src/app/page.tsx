@@ -202,7 +202,64 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-0 border-t border-hairline mt-20">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-4 mt-14">
+            <div className="bg-primary text-white rounded-[22px] p-6 sm:p-8 flex flex-col justify-between gap-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="mono-label text-[11px] text-white/55">Agent console · sample run</p>
+                <span className="chip-dark">Ramesh Kumar · Bihar</span>
+              </div>
+              <ol className="space-y-0">
+                {[
+                  { tag: "TOOL", name: "search_schemes", detail: "Query indexed catalogue" },
+                  { tag: "TOOL", name: "evaluate_eligibility", detail: "Computed pass / fail / unknown per rule" },
+                  { tag: "DONE", name: "Action plan ready", detail: "Document checklist + cited application pack" },
+                ].map((row, i) => (
+                  <li key={row.name} className="flex items-start gap-4 border-t border-white/15 py-3.5">
+                    <span className="mono-label text-[10px] text-coral-soft w-10 shrink-0">{row.tag}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium text-white">{row.name}</span>
+                      <span className="block text-[13px] text-white/60 mt-0.5">{row.detail}</span>
+                    </span>
+                    <span className="sr-only">Step {i + 1}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5">
+                <p className="text-[13px] text-white/65">Every tool call, input, and output is inspectable.</p>
+                <a href="#workspace" className="text-link-light">Open live workspace ↗</a>
+              </div>
+            </div>
+
+            <div className="bg-soft-stone rounded-[22px] p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div>
+                <p className="mono-label text-[11px] text-slate">Decision audit</p>
+                <h2 className="feature-heading mt-2">A verdict you can prove.</h2>
+                <p className="text-sm text-body-muted mt-2 leading-relaxed">
+                  Every criterion carries a rule ID, an official source, and a verified date.
+                </p>
+              </div>
+              <ul className="border-t border-hairline">
+                {[
+                  { id: "pmkisan-land-ownership", label: "Land recorded in name", status: "PASS", color: "#003c33" },
+                  { id: "pmkisan-not-income-tax", label: "Not an income-tax payer", status: "PASS", color: "#003c33" },
+                  { id: "pmkisan-ekyc", label: "e-KYC completed", status: "UNKNOWN", color: "#8a3b1f" },
+                ].map((r) => (
+                  <li key={r.id} className="flex items-start justify-between gap-3 border-b border-hairline py-3">
+                    <span className="min-w-0">
+                      <span className="block text-[13px] font-medium text-ink">{r.label}</span>
+                      <span className="block mono-label text-[10px] text-body-muted mt-0.5 normal-case tracking-normal truncate">
+                        {r.id}
+                      </span>
+                    </span>
+                    <span className="mono-label text-[10px] shrink-0" style={{ color: r.color }}>{r.status}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="micro text-body-muted">Rules verified 2026-12-26 · pmkisan.gov.in</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-0 border-t border-hairline mt-14">
             {[
               { value: String(SCHEMES.length), label: "Schemes indexed" },
               { value: "6", label: "Agent tools" },

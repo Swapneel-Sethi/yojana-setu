@@ -195,7 +195,10 @@ export default function ResultsPanel({ result, running }: Props) {
         <p className="mono-label text-slate">03 / Action plan</p>
         <div className="flex flex-wrap items-end justify-between gap-3 mt-2">
           <h2 className="feature-heading">Ranked outcomes.</h2>
-          {result && <span className="mono-label text-[11px] text-deep-green">{good.length} qualifying schemes</span>}
+          <div>
+            {result && <span className="mono-label text-[11px] text-deep-green">{good.length} qualifying schemes</span>}
+            {result && <p className="mono-label text-[10px] text-body-muted mt-1">Rule IDs · verified 2026-12-26 · official sources</p>}
+          </div>
         </div>
         <div className="flex flex-wrap gap-2 mt-5" role="group" aria-label="Filter results by eligibility">
           {([
