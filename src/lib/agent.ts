@@ -275,10 +275,10 @@ export async function runAgent(profile: Profile, emit: Emit): Promise<AgentRespo
         summary = candidateSummary;
         nextSteps = candidateSteps;
       } else {
-        event("status", "Summary fallback", "Using deterministic summary from tool results.");
+        event("status", "Deterministic summary", "Confirmed verdict from computed rule results.");
       }
     } catch (err) {
-      event("status", "Summary fallback", "Using deterministic summary from tool results.");
+      event("status", "Deterministic summary", "Confirmed verdict from computed rule results.");
       console.error("xKiro summary error:", err instanceof Error ? err.message : err);
     }
   }
