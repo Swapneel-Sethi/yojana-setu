@@ -162,9 +162,9 @@ export default function ProfilePanel({
           </div>
         )}
 
-        <details open className="border-t border-hairline pt-4">
+        <details className="border-t border-hairline pt-4">
           <summary className="mono-label text-[11px] text-slate cursor-pointer select-none">
-            Verification details · drives UNKNOWN checks
+            Verification details · 13 checks · drives UNKNOWN
           </summary>
           <div className="grid grid-cols-2 gap-4 mt-4">
             {(

@@ -228,7 +228,7 @@ export default function ResultsPanel({ result, running }: Props) {
       )}
 
       {visible.length > 0 && (
-        <div className="max-h-[820px] overflow-y-auto">
+        <div className="xl:max-h-[980px] xl:overflow-y-auto">
           {visible.map((m, i) => (
             <SchemeRow
               key={m.schemeId}

@@ -127,6 +127,7 @@ function waitRemaining(sceneSeconds, spentMs) {
     if (REHEARSE) {
       await moveAndClick(page, 'button:has-text("Ramesh, 42")', 'Ramesh demo', 300);
       await waitAgentDone(page);
+      await moveAndClick(page, 'summary:has-text("Verification details")', 'Open verification details', 300);
       const checks = [
         ['summary:has-text("Inspect tool I/O")', 'Tool I/O details'],
         ['summary:has-text("Rule checks")', 'Rule checks details'],
@@ -186,6 +187,7 @@ function waitRemaining(sceneSeconds, spentMs) {
     t0 = Date.now();
     await showSubtitle(page, 'Step 3 - Confirm missing details; UNKNOWN becomes PASS');
     await smoothScroll(page, 0);
+    await moveAndClick(page, 'summary:has-text("Verification details")', 'Open verification details', 300);
     await setSelect(page, '#p-receivingPmkisan', 'yes', 'Receiving PM-KISAN');
     await setSelect(page, '#p-ekycCompleted', 'yes', 'PM-KISAN e-KYC');
     await typeInto(page, '#p-district', 'Patna', 'District');

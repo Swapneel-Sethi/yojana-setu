@@ -187,7 +187,7 @@ export default function Home() {
 
       <main>
         <section className="mx-auto max-w-[1440px] px-6 sm:px-10 pt-20 pb-16 sm:pt-28 sm:pb-24">
-          <div className="max-w-4xl">
+          <div className="max-w-5xl">
             <p className="mono-label text-slate mb-7">Autonomous public benefit agent</p>
             <h1 className="display-hero text-primary">
               Welfare benefits, decoded and acted upon.
@@ -338,7 +338,7 @@ export default function Home() {
         <div className="mx-auto max-w-[1440px] px-6 sm:px-10 py-16">
           <p className="mono-label text-coral mb-5">AI Agent Hackathon 2026</p>
           <div className="flex flex-wrap items-end justify-between gap-8 border-b border-white/20 pb-12">
-            <h2 className="display-product text-white max-w-2xl">Built for the people systems leave behind.</h2>
+            <h2 className="display-product text-white max-w-4xl">Built for the people systems leave behind.</h2>
             <div className="flex flex-wrap gap-6">
               <a href="https://github.com/Swapneel-Sethi/yojana-setu" target="_blank" rel="noopener noreferrer" className="text-link-light">Source repository ↗</a>
               <a href="https://discord.gg/dnpPP2x2Fn" target="_blank" rel="noopener noreferrer" className="text-link-light">Community ↗</a>
