@@ -290,15 +290,15 @@ export default function AsciiHeadline() {
         return;
       }
 
+      // Loop forever like the reference video: build -> hold completed matrix -> reset -> rebuild.
+      const HOLD_MS = 2400;
+      const CYCLE_MS = totalMs + HOLD_MS;
       const draw = (now: number) => {
         if (cancelled) return;
-        const t = now - startTime;
-        drawFrame(t);
-        if (t >= totalMs) {
-          drawFrame(null);
-          doneRef.current = true;
-          return;
-        }
+        const elapsed = now - startTime;
+        const cycleT = ((elapsed % CYCLE_MS) + CYCLE_MS) % CYCLE_MS;
+        if (cycleT < totalMs) drawFrame(cycleT);
+        else drawFrame(null);
         raf = requestAnimationFrame(draw);
       };
       raf = requestAnimationFrame(draw);
